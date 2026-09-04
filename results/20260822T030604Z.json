@@ -1,0 +1,120 @@
+{
+  "meta": {
+    "target_root": "C:\\Users\\ANSH\\.gemini\\antigravity\\scratch\\HHGOAragmodel",
+    "generation_backend": "openai",
+    "generation_model_hint": "openai/gpt-oss-120b",
+    "language": "hin",
+    "split": "validation",
+    "num_answerable": 10,
+    "num_unanswerable": 10,
+    "num_examples": 20,
+    "num_chunks": 495,
+    "top_k": 5,
+    "seed": 42,
+    "num_errored": 0
+  },
+  "retrieval": {
+    "check": "retrieval (reference-based)",
+    "num_evaluated": 10,
+    "top_k": 5,
+    "cross_lingual": {
+      "recall_at_k": {
+        "1": 0.9,
+        "3": 1.0,
+        "5": 1.0
+      },
+      "mrr": 0.9333
+    },
+    "same_language": {
+      "recall_at_k": {
+        "1": 0.9,
+        "3": 1.0,
+        "5": 1.0
+      },
+      "mrr": 0.9333
+    }
+  },
+  "faithfulness": {
+    "check": "faithfulness / hallucination (reference-free, LLM-as-judge)",
+    "num_evaluated": 20,
+    "faithful_rate": 0.5,
+    "hallucination_rate": 0.5,
+    "num_confident_answers": 10,
+    "self_report_precision": 1.0,
+    "self_report_disagreements": [],
+    "hallucinated_examples": [
+      {
+        "query": "how much ethanol in petrol uk",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The answer's claim that the documents lack relevant information is not explicitly supported by the provided context"
+      },
+      {
+        "query": "how much does it cost to repave a double driveway",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The claim that the documents lack needed information is not directly supported by the provided context"
+      },
+      {
+        "query": "who is percival arthurian knight",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The answer claims the documents lack relevant information, but the context actually contains multiple factual statements, so this claim is not supported by the provided text."
+      },
+      {
+        "query": "how to become an lvn",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The answer's claim that the documents lack relevant information is not supported, as the context includes details about rent, utilities, and other topics that could address the question."
+      },
+      {
+        "query": "how to change your flight without paying",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The claim that the documents lack relevant information is not explicitly supported by the given context"
+      }
+    ]
+  },
+  "correctness": {
+    "check": "correctness (reference-based, LLM-as-judge)",
+    "num_evaluated": 10,
+    "correct_rate": 1.0,
+    "incorrect_examples": []
+  },
+  "reliability": {
+    "check": "reliability / \"lying factor\" (answerable-vs-answered 2x2)",
+    "num_answerable_evaluated": 10,
+    "num_unanswerable_evaluated": 10,
+    "false_refusal_rate": 0.0,
+    "false_refusal_examples": [],
+    "false_confidence_rate": 0.0,
+    "false_confidence_examples": []
+  },
+  "latency": {
+    "check": "latency",
+    "num_evaluated": 20,
+    "embed": {
+      "avg_ms": 0.6,
+      "p50_ms": 0.46,
+      "p95_ms": 0.87,
+      "p99_ms": 3.3
+    },
+    "search": {
+      "avg_ms": 0.46,
+      "p50_ms": 0.15,
+      "p95_ms": 1.26,
+      "p99_ms": 2.91
+    },
+    "retrieval_total": {
+      "avg_ms": 1.3,
+      "p50_ms": 0.7,
+      "p95_ms": 2.76,
+      "p99_ms": 7.31
+    },
+    "generation": {
+      "avg_ms": 0.05,
+      "p50_ms": 0.01,
+      "p95_ms": 0.07,
+      "p99_ms": 0.69
+    },
+    "retrieval_latency_budget_ms": 50.0,
+    "retrieval_within_budget": true,
+    "generation_latency_target_ms": 1500.0,
+    "generation_within_target": true
+  }
+}

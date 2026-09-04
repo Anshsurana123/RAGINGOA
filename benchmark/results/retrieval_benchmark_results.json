@@ -1,0 +1,81 @@
+{
+  "timestamp": "2026-09-04T03:42:06Z",
+  "hardware": {
+    "os": "Windows 10 (AMD64)",
+    "python_version": "3.11.15",
+    "cpu_count_physical": 4,
+    "cpu_count_logical": 8,
+    "total_ram_gb": 15.78,
+    "available_ram_gb": 6.4
+  },
+  "corpus_metadata": {
+    "corpus_size": 148545,
+    "vector_dimension": 384,
+    "embedding_model": "intfloat/multilingual-e5-small",
+    "index_type": "IndexHNSWFlat",
+    "metric": "METRIC_INNER_PRODUCT (Cosine on L2-normalized vectors)",
+    "hnsw_m": 32,
+    "hnsw_ef_construction": 200,
+    "hnsw_ef_search": 64,
+    "active_languages": [
+      "en",
+      "hi",
+      "mr"
+    ]
+  },
+  "evaluation_parameters": {
+    "num_queries": 50,
+    "top_k": 10,
+    "exact_recall_ground_truth_methodology": "Exhaustive brute-force cosine inner product search via IndexFlatIP across all indexed corpus vectors as ground truth, evaluating HNSW graph traversal approximation accuracy: Recall@k = |HNSW_k ∩ Exact_k| / k"
+  },
+  "accuracy_metrics": {
+    "recall_at_1": 0.98,
+    "recall_at_5": 0.952,
+    "recall_at_10": 0.93
+  },
+  "latency_metrics": {
+    "input_preprocessing": {
+      "mean": 0.0,
+      "p50": 0.0,
+      "p95": 0.01,
+      "p99": 0.01
+    },
+    "embedding": {
+      "mean": 10.07,
+      "p50": 9.48,
+      "p95": 14.23,
+      "p99": 15.87
+    },
+    "faiss_hnsw_search": {
+      "mean": 0.78,
+      "p50": 0.68,
+      "p95": 1.07,
+      "p99": 2.68
+    },
+    "lexical_retrieval": {
+      "mean": 0.03,
+      "p50": 0.03,
+      "p95": 0.05,
+      "p99": 0.07
+    },
+    "hybrid_reranking": {
+      "mean": 7.32,
+      "p50": 5.96,
+      "p95": 12.97,
+      "p99": 27.07
+    },
+    "total_retrieval": {
+      "mean": 18.18,
+      "p50": 17.04,
+      "p95": 26.3,
+      "p99": 40.39
+    }
+  },
+  "sla_compliance": {
+    "budget_ms": 50.0,
+    "observed_p95_ms": 26.3,
+    "within_budget": true,
+    "pct_faster_than_budget": 47.4,
+    "reproduction_command": "python -m benchmark.run_retrieval_eval --queries 50 --k 10"
+  }
+}

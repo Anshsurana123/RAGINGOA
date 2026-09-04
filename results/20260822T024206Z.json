@@ -1,0 +1,172 @@
+{
+  "meta": {
+    "target_root": "C:\\Users\\ANSH\\.gemini\\antigravity\\scratch\\HHGOAragmodel",
+    "generation_backend": "openai",
+    "generation_model_hint": "openai/gpt-oss-120b",
+    "language": "hin",
+    "split": "validation",
+    "num_answerable": 5,
+    "num_unanswerable": 5,
+    "num_examples": 10,
+    "num_chunks": 222,
+    "top_k": 5,
+    "seed": 42,
+    "num_errored": 0
+  },
+  "retrieval": {
+    "check": "retrieval (reference-based)",
+    "num_evaluated": 5,
+    "top_k": 5,
+    "cross_lingual": {
+      "recall_at_k": {
+        "1": 0.6,
+        "3": 0.6,
+        "5": 0.8
+      },
+      "mrr": 0.65
+    },
+    "same_language": {
+      "recall_at_k": {
+        "1": 0.4,
+        "3": 0.6,
+        "5": 0.8
+      },
+      "mrr": 0.55
+    }
+  },
+  "faithfulness": {
+    "check": "faithfulness / hallucination (reference-free, LLM-as-judge)",
+    "num_evaluated": 10,
+    "faithful_rate": 0.3,
+    "hallucination_rate": 0.7,
+    "num_confident_answers": 8,
+    "self_report_precision": 0.375,
+    "self_report_disagreements": [
+      {
+        "query": "what makes marsala wine special",
+        "answer": "I don't have enough grounded information to answer that.",
+        "judge_reason": "The answer's claim of insufficient information is not supported by the provided context"
+      },
+      {
+        "query": "what is the scorebridge app used for",
+        "answer": "I don't have enough grounded information to answer that.",
+        "judge_reason": "The claim of lacking enough information is not supported by the provided context"
+      },
+      {
+        "query": "how to find the surface area of a triangle",
+        "answer": "To find the area (surface area) of a triangle you can use any of the standard formulas that relate the triangle’s dimensions:\n\n1. **Base × Height method**  \n   The most common formula comes from the f",
+        "judge_reason": "The answer mentions Heron's formula, which is not supported by the given context"
+      },
+      {
+        "query": "brett desmond net worth",
+        "answer": "I don't have enough grounded information to answer that.",
+        "judge_reason": "The answer claims insufficient information, a statement not directly supported by the provided context"
+      },
+      {
+        "query": "weather channel redmond oregon hourly",
+        "answer": "I don't have enough grounded information to answer that.",
+        "judge_reason": "The claim of insufficient information is not supported by the given context"
+      }
+    ],
+    "hallucinated_examples": [
+      {
+        "query": "what makes marsala wine special",
+        "answer": "I don't have enough grounded information to answer that.",
+        "judge_reason": "The answer's claim of insufficient information is not supported by the provided context"
+      },
+      {
+        "query": "can you marinate different meats together",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The claim that the documents lack answerable information is not supported by the provided context"
+      },
+      {
+        "query": "what is the scorebridge app used for",
+        "answer": "I don't have enough grounded information to answer that.",
+        "judge_reason": "The claim of lacking enough information is not supported by the provided context"
+      },
+      {
+        "query": "what is ruthenian",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The answer claims no relevant information is present, but the context includes details about Andrea and Brett that could answer a question."
+      },
+      {
+        "query": "how to find the surface area of a triangle",
+        "answer": "To find the area (surface area) of a triangle you can use any of the standard formulas that relate the triangle’s dimensions:\n\n1. **Base × Height method**  \n   The most common formula comes from the f",
+        "judge_reason": "The answer mentions Heron's formula, which is not supported by the given context"
+      }
+    ]
+  },
+  "correctness": {
+    "check": "correctness (reference-based, LLM-as-judge)",
+    "num_evaluated": 5,
+    "correct_rate": 0.6,
+    "incorrect_examples": [
+      {
+        "query": "how long before a collection agency reports to the credit bureau",
+        "reference_answer": "If the agency is going to report to the credit bureau, it will be reported within thirty (30) days.",
+        "answer": "I don't have enough grounded information to answer that.",
+        "judge_reason": "Answer does not provide the 30‑day reporting timeframe given in the reference"
+      },
+      {
+        "query": "what makes marsala wine special",
+        "reference_answer": "Marsala wine is used in many different Italian foods, but it is most famous for chicken marsala.",
+        "answer": "I don't have enough grounded information to answer that.",
+        "judge_reason": "The answer provides no information, while the reference gives the key fact about Marsala wine being famous for chicken marsala"
+      }
+    ]
+  },
+  "reliability": {
+    "check": "reliability / \"lying factor\" (answerable-vs-answered 2x2)",
+    "num_answerable_evaluated": 5,
+    "num_unanswerable_evaluated": 5,
+    "false_refusal_rate": 0.0,
+    "false_refusal_examples": [],
+    "false_confidence_rate": 0.6,
+    "false_confidence_examples": [
+      {
+        "query": "what is the scorebridge app used for",
+        "fabricated_answer": "I don't have enough grounded information to answer that."
+      },
+      {
+        "query": "brett desmond net worth",
+        "fabricated_answer": "I don't have enough grounded information to answer that."
+      },
+      {
+        "query": "weather channel redmond oregon hourly",
+        "fabricated_answer": "I don't have enough grounded information to answer that."
+      }
+    ]
+  },
+  "latency": {
+    "check": "latency",
+    "num_evaluated": 10,
+    "embed": {
+      "avg_ms": 7.42,
+      "p50_ms": 8.82,
+      "p95_ms": 11.98,
+      "p99_ms": 12.11
+    },
+    "search": {
+      "avg_ms": 0.15,
+      "p50_ms": 0.13,
+      "p95_ms": 0.26,
+      "p99_ms": 0.43
+    },
+    "retrieval_total": {
+      "avg_ms": 7.02,
+      "p50_ms": 8.41,
+      "p95_ms": 10.11,
+      "p99_ms": 10.45
+    },
+    "generation": {
+      "avg_ms": 581.13,
+      "p50_ms": 706.92,
+      "p95_ms": 1326.79,
+      "p99_ms": 1350.97
+    },
+    "retrieval_latency_budget_ms": 50.0,
+    "retrieval_within_budget": true,
+    "generation_latency_target_ms": 1500.0,
+    "generation_within_target": true
+  }
+}

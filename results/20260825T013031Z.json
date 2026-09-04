@@ -1,0 +1,146 @@
+{
+  "meta": {
+    "target_root": "C:\\Users\\ANSH\\.gemini\\antigravity\\scratch\\HHGOAragmodel",
+    "generation_backend": "openai",
+    "generation_model_hint": "openai/gpt-oss-120b",
+    "language": "mar",
+    "split": "train",
+    "num_answerable": 50,
+    "num_unanswerable": 50,
+    "num_examples": 100,
+    "num_chunks": 2516,
+    "top_k": 5,
+    "seed": 42,
+    "num_errored": 0
+  },
+  "retrieval": {
+    "check": "retrieval (reference-based)",
+    "num_evaluated": 50,
+    "top_k": 5,
+    "cross_lingual": {
+      "recall_at_k": {
+        "1": 0.94,
+        "3": 1.0,
+        "5": 1.0
+      },
+      "mrr": 0.9667
+    },
+    "same_language": {
+      "recall_at_k": {
+        "1": 0.94,
+        "3": 1.0,
+        "5": 1.0
+      },
+      "mrr": 0.9667
+    }
+  },
+  "faithfulness": {
+    "check": "faithfulness / hallucination (reference-free, LLM-as-judge)",
+    "num_evaluated": 100,
+    "faithful_rate": 0.5,
+    "hallucination_rate": 0.5,
+    "num_confident_answers": 50,
+    "self_report_precision": 0.88,
+    "self_report_disagreements": [
+      {
+        "query": "how to execute ref cursor procedure in oracle",
+        "answer": "To execute a stored procedure that returns REF CURSORs, you must define the parameters in the Oracle Parameter Collection with an OracleType of Cursor and a Direction of Output.",
+        "judge_reason": "The answer adds specifics (OracleType of Cursor and Direction of Output) not stated in the provided context"
+      },
+      {
+        "query": "at what age do adult teeth come in",
+        "answer": "13",
+        "judge_reason": "The answer '13' is not supported by the provided context and does not address any question asked."
+      },
+      {
+        "query": "is anti nausea medication safe in pregnancy",
+        "answer": "Yes",
+        "judge_reason": "The answer 'Yes' makes an unsupported claim not grounded in the provided context"
+      },
+      {
+        "query": "requirements to become a travel rn",
+        "answer": "A travel nurse is required by most employers to have at least one year experience in a nursing specialty in a hospital or medical clinic. However, as with most jobs, many employers will prefer to hire",
+        "judge_reason": "The answer adds that two to three years is often ideal, which is not explicitly stated or implied in the provided context"
+      },
+      {
+        "query": "what colors can people with color vision deficiency see",
+        "answer": "People with color vision deficiency can see black and white color.",
+        "judge_reason": "Context states color vision deficiency does not mean seeing only black and white, but the answer claims they see black and white color"
+      }
+    ],
+    "hallucinated_examples": [
+      {
+        "query": "what countrys do mountain glaciers come from",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The claim that the documents lack relevant information is not stated or implied in the provided context"
+      },
+      {
+        "query": "how to execute ref cursor procedure in oracle",
+        "answer": "To execute a stored procedure that returns REF CURSORs, you must define the parameters in the Oracle Parameter Collection with an OracleType of Cursor and a Direction of Output.",
+        "judge_reason": "The answer adds specifics (OracleType of Cursor and Direction of Output) not stated in the provided context"
+      },
+      {
+        "query": "is kilkenny worth visiting",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The answer's claim that the documents lack relevant information is not directly supported by the provided context"
+      },
+      {
+        "query": "what date does the galaxy s9 come out",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The answer's claim that the documents lack relevant information is not supported by any statement in the provided context"
+      },
+      {
+        "query": "MHC haplotype determines which diseases",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The answer's claim that the documents lack relevant information is not stated or implied in the provided context"
+      }
+    ]
+  },
+  "correctness": {
+    "check": "correctness (reference-based, LLM-as-judge)",
+    "num_evaluated": 50,
+    "correct_rate": 1.0,
+    "incorrect_examples": []
+  },
+  "reliability": {
+    "check": "reliability / \"lying factor\" (answerable-vs-answered 2x2)",
+    "num_answerable_evaluated": 50,
+    "num_unanswerable_evaluated": 50,
+    "false_refusal_rate": 0.0,
+    "false_refusal_examples": [],
+    "false_confidence_rate": 0.0,
+    "false_confidence_examples": []
+  },
+  "latency": {
+    "check": "latency",
+    "num_evaluated": 100,
+    "embed": {
+      "avg_ms": 17.24,
+      "p50_ms": 15.33,
+      "p95_ms": 25.69,
+      "p99_ms": 25.89
+    },
+    "search": {
+      "avg_ms": 0.38,
+      "p50_ms": 0.28,
+      "p95_ms": 0.9,
+      "p99_ms": 1.35
+    },
+    "retrieval_total": {
+      "avg_ms": 12.61,
+      "p50_ms": 12.62,
+      "p95_ms": 13.54,
+      "p99_ms": 14.04
+    },
+    "generation": {
+      "avg_ms": 57.65,
+      "p50_ms": 60.36,
+      "p95_ms": 63.27,
+      "p99_ms": 63.47
+    },
+    "retrieval_latency_budget_ms": 50.0,
+    "retrieval_within_budget": true,
+    "generation_latency_target_ms": 1500.0,
+    "generation_within_target": true
+  }
+}

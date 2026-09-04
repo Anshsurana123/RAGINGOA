@@ -9,11 +9,24 @@ Extending to 13+ languages requires modifying ONLY this list.
 """
 
 import os
+from enum import Enum
 from pathlib import Path
 from dotenv import load_dotenv
 
 # Load environment variables
 load_dotenv()
+
+
+class AppMode(str, Enum):
+    """Runtime execution mode for the RAG system."""
+    PRODUCTION = "production"
+    DEVELOPMENT = "development"
+    BENCHMARK = "benchmark"
+    TEST = "test"
+
+
+# Active execution mode (default: production)
+APP_MODE = AppMode(os.getenv("APP_MODE", "production").lower())
 
 # ==========================================
 # 1. LANGUAGE CONFIGURATION (Single Source of Truth)
@@ -210,3 +223,55 @@ ADAPTION_API_KEY = os.getenv("ADAPTION_API_KEY", "")
 HOST = os.getenv("HOST", "0.0.0.0")
 PORT = int(os.getenv("PORT", "7860"))
 REQUEST_TIMEOUT_SECONDS = float(os.getenv("REQUEST_TIMEOUT_SECONDS", "15.0"))
+
+
+# ==========================================
+# 9. RUNTIME CONFIGURATION VALIDATOR
+# ==========================================
+def validate_config() -> dict:
+    """
+    Validates runtime system configuration, language registry consistency,
+    directory structures, and index/model artifact presence.
+    Returns structured status dictionary.
+    """
+    errors = []
+    warnings = []
+    
+    # 1. Validate languages
+    if not LANGUAGES:
+        errors.append("LANGUAGES list cannot be empty.")
+    for lang in LANGUAGES:
+        if lang not in SUPPORTED_LANGUAGE_REGISTRY:
+            warnings.append(f"Language '{lang}' is in LANGUAGES but missing from SUPPORTED_LANGUAGE_REGISTRY.")
+            
+    # 2. Validate directory structures
+    for path_name, p in [("DATA_DIR", DATA_DIR), ("INDEX_DIR", INDEX_DIR), ("ONNX_MODELS_DIR", ONNX_MODELS_DIR)]:
+        if not p.exists():
+            warnings.append(f"Directory {path_name} ({p}) does not exist on disk.")
+            
+    # 3. Check FAISS index presence
+    index_file = INDEX_DIR / "passage_native.faiss"
+    index_present = index_file.exists()
+    if not index_present:
+        warnings.append(f"FAISS index file missing at: {index_file}. System will auto-build on first load.")
+        
+    # 4. Check ONNX model presence
+    onnx_e5 = ONNX_MODELS_DIR / "e5_small_int8.onnx"
+    onnx_pg = ONNX_MODELS_DIR / "prompt_guard_86m_int8.onnx"
+    
+    return {
+        "valid": len(errors) == 0,
+        "app_mode": APP_MODE.value,
+        "errors": errors,
+        "warnings": warnings,
+        "active_languages": list(LANGUAGES),
+        "embedding_model": EMBEDDING_MODEL_NAME,
+        "embedding_dim": EMBEDDING_DIM,
+        "faiss_index_present": index_present,
+        "onnx_e5_present": onnx_e5.exists(),
+        "onnx_prompt_guard_present": onnx_pg.exists(),
+        "network_calls_allowed": ALLOW_NETWORK_CALLS_IN_PIPELINE,
+        "stt_configured": bool(SARVAM_API_KEY),
+        "llm_configured": bool(LLM_API_KEY),
+    }
+

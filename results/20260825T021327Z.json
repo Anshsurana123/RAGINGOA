@@ -1,0 +1,105 @@
+{
+  "meta": {
+    "target_root": "C:\\Users\\ANSH\\.gemini\\antigravity\\scratch\\HHGOAragmodel",
+    "generation_backend": "openai",
+    "generation_model_hint": "openai/gpt-oss-120b",
+    "language": "hin",
+    "split": "validation",
+    "num_answerable": 50,
+    "num_unanswerable": 50,
+    "num_examples": 100,
+    "num_chunks": 2391,
+    "top_k": 5,
+    "seed": 42,
+    "num_errored": 0
+  },
+  "retrieval": {
+    "check": "retrieval (reference-based)",
+    "num_evaluated": 50,
+    "top_k": 5,
+    "cross_lingual": {
+      "recall_at_k": {
+        "1": 0.84,
+        "3": 0.98,
+        "5": 1.0
+      },
+      "mrr": 0.915
+    },
+    "same_language": {
+      "recall_at_k": {
+        "1": 0.84,
+        "3": 0.98,
+        "5": 1.0
+      },
+      "mrr": 0.915
+    }
+  },
+  "faithfulness": {
+    "check": "faithfulness / hallucination (reference-free, LLM-as-judge)",
+    "num_evaluated": 100,
+    "faithful_rate": 0.98,
+    "hallucination_rate": 0.02,
+    "num_confident_answers": 50,
+    "self_report_precision": 1.0,
+    "self_report_disagreements": [],
+    "hallucinated_examples": [
+      {
+        "query": "difference from phycol and psychiatrist",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The answer's claim that the documents lack relevant information is not directly supported by the given context"
+      },
+      {
+        "query": "how to do citations in an essay",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The answer's claim about lack of relevant information is not supported by the provided context"
+      }
+    ]
+  },
+  "correctness": {
+    "check": "correctness (reference-based, LLM-as-judge)",
+    "num_evaluated": 50,
+    "correct_rate": 1.0,
+    "incorrect_examples": []
+  },
+  "reliability": {
+    "check": "reliability / \"lying factor\" (answerable-vs-answered 2x2)",
+    "num_answerable_evaluated": 50,
+    "num_unanswerable_evaluated": 50,
+    "false_refusal_rate": 0.0,
+    "false_refusal_examples": [],
+    "false_confidence_rate": 0.0,
+    "false_confidence_examples": []
+  },
+  "latency": {
+    "check": "latency",
+    "num_evaluated": 100,
+    "embed": {
+      "avg_ms": 15.38,
+      "p50_ms": 14.26,
+      "p95_ms": 19.19,
+      "p99_ms": 24.76
+    },
+    "search": {
+      "avg_ms": 0.42,
+      "p50_ms": 0.3,
+      "p95_ms": 0.96,
+      "p99_ms": 1.72
+    },
+    "retrieval_total": {
+      "avg_ms": 12.81,
+      "p50_ms": 12.73,
+      "p95_ms": 14.12,
+      "p99_ms": 15.48
+    },
+    "generation": {
+      "avg_ms": 50.73,
+      "p50_ms": 51.39,
+      "p95_ms": 54.88,
+      "p99_ms": 61.51
+    },
+    "retrieval_latency_budget_ms": 50.0,
+    "retrieval_within_budget": true,
+    "generation_latency_target_ms": 1500.0,
+    "generation_within_target": true
+  }
+}

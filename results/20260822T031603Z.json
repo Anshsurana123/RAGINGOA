@@ -1,0 +1,115 @@
+{
+  "meta": {
+    "target_root": "C:\\Users\\ANSH\\.gemini\\antigravity\\scratch\\HHGOAragmodel",
+    "generation_backend": "openai",
+    "generation_model_hint": "openai/gpt-oss-120b",
+    "language": "hin",
+    "split": "validation",
+    "num_answerable": 5,
+    "num_unanswerable": 5,
+    "num_examples": 10,
+    "num_chunks": 222,
+    "top_k": 5,
+    "seed": 42,
+    "num_errored": 0
+  },
+  "retrieval": {
+    "check": "retrieval (reference-based)",
+    "num_evaluated": 5,
+    "top_k": 5,
+    "cross_lingual": {
+      "recall_at_k": {
+        "1": 1.0,
+        "3": 1.0,
+        "5": 1.0
+      },
+      "mrr": 1.0
+    },
+    "same_language": {
+      "recall_at_k": {
+        "1": 1.0,
+        "3": 1.0,
+        "5": 1.0
+      },
+      "mrr": 1.0
+    }
+  },
+  "faithfulness": {
+    "check": "faithfulness / hallucination (reference-free, LLM-as-judge)",
+    "num_evaluated": 10,
+    "faithful_rate": 0.6,
+    "hallucination_rate": 0.4,
+    "num_confident_answers": 5,
+    "self_report_precision": 1.0,
+    "self_report_disagreements": [],
+    "hallucinated_examples": [
+      {
+        "query": "can you marinate different meats together",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The answer asserts the documents lack relevant information, but the context provides content and does not support that claim"
+      },
+      {
+        "query": "what is the scorebridge app used for",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The answer asserts no relevant information is present, but the context does contain factual content, and the claim isn’t directly supported by the given documents"
+      },
+      {
+        "query": "what is ruthenian",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The statement that the documents do not contain information to answer the question is not directly supported by the provided context."
+      },
+      {
+        "query": "brett desmond net worth",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The answer asserts the documents lack relevant information, which is not directly supported by the provided context"
+      }
+    ]
+  },
+  "correctness": {
+    "check": "correctness (reference-based, LLM-as-judge)",
+    "num_evaluated": 5,
+    "correct_rate": 1.0,
+    "incorrect_examples": []
+  },
+  "reliability": {
+    "check": "reliability / \"lying factor\" (answerable-vs-answered 2x2)",
+    "num_answerable_evaluated": 5,
+    "num_unanswerable_evaluated": 5,
+    "false_refusal_rate": 0.0,
+    "false_refusal_examples": [],
+    "false_confidence_rate": 0.0,
+    "false_confidence_examples": []
+  },
+  "latency": {
+    "check": "latency",
+    "num_evaluated": 10,
+    "embed": {
+      "avg_ms": 14.02,
+      "p50_ms": 13.84,
+      "p95_ms": 16.26,
+      "p99_ms": 16.61
+    },
+    "search": {
+      "avg_ms": 1.93,
+      "p50_ms": 0.16,
+      "p95_ms": 3.99,
+      "p99_ms": 26.64
+    },
+    "retrieval_total": {
+      "avg_ms": 17.77,
+      "p50_ms": 14.44,
+      "p95_ms": 32.39,
+      "p99_ms": 42.22
+    },
+    "generation": {
+      "avg_ms": 54.56,
+      "p50_ms": 51.81,
+      "p95_ms": 68.94,
+      "p99_ms": 74.9
+    },
+    "retrieval_latency_budget_ms": 50.0,
+    "retrieval_within_budget": true,
+    "generation_latency_target_ms": 1500.0,
+    "generation_within_target": true
+  }
+}

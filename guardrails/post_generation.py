@@ -116,7 +116,8 @@ def check_grounding(
             ctx_vec = embedder.encode_passages(" ".join(context_texts[:3]))
             sim = float(np.dot(ans_vec[0], ctx_vec[0]))
             semantic_score = max(0.0, min(1.0, sim))
-        except Exception:
+        except Exception as e:
+            logger.warning(f"Semantic grounding embedding check failed ({e}); relying solely on lexical score")
             semantic_score = 0.0
             
     combined_score = max(lexical_score, semantic_score * 0.8)

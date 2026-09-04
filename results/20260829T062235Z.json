@@ -1,0 +1,126 @@
+{
+  "meta": {
+    "target_root": "C:\\Users\\ANSH\\.gemini\\antigravity\\scratch\\HHGOAragmodel",
+    "generation_backend": "openai",
+    "generation_model_hint": "openai/gpt-oss-120b",
+    "language": "hin",
+    "split": "validation",
+    "num_answerable": 50,
+    "num_unanswerable": 50,
+    "num_examples": 100,
+    "num_chunks": 2391,
+    "top_k": 5,
+    "seed": 42,
+    "num_errored": 0
+  },
+  "retrieval": {
+    "check": "retrieval (reference-based)",
+    "num_evaluated": 50,
+    "top_k": 5,
+    "cross_lingual": {
+      "recall_at_k": {
+        "1": 0.84,
+        "3": 0.98,
+        "5": 1.0
+      },
+      "mrr": 0.9117
+    },
+    "same_language": {
+      "recall_at_k": {
+        "1": 0.84,
+        "3": 0.98,
+        "5": 1.0
+      },
+      "mrr": 0.9117
+    }
+  },
+  "faithfulness": {
+    "check": "faithfulness / hallucination (reference-free, LLM-as-judge)",
+    "num_evaluated": 100,
+    "faithful_rate": 0.6,
+    "hallucination_rate": 0.4,
+    "num_confident_answers": 50,
+    "self_report_precision": 0.98,
+    "self_report_disagreements": [
+      {
+        "query": "can thinning vocal cords cause hoarseness",
+        "answer": "Yes, thinning vocal cords cause hoarseness.",
+        "judge_reason": "Context does not state that thinning vocal cords cause hoarseness"
+      }
+    ],
+    "hallucinated_examples": [
+      {
+        "query": "how to do citations in an essay",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The answer's claim that the documents lack relevant information is not directly supported by the given context"
+      },
+      {
+        "query": "difference from phycol and psychiatrist",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The answer claims the documents lack relevant information, but the context clearly contains multiple factual statements."
+      },
+      {
+        "query": "erie insurance corporate address",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The answer's claim that the documents lack relevant information cannot be verified from the given context"
+      },
+      {
+        "query": "tail wagging the dog originate",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The answer asserts the documents lack relevant information, but the context does contain content, and the claim isn’t directly supported by the provided text"
+      },
+      {
+        "query": "what is tlr development",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The claim that the documents lack information to answer the question is not supported by the provided context"
+      }
+    ]
+  },
+  "correctness": {
+    "check": "correctness (reference-based, LLM-as-judge)",
+    "num_evaluated": 50,
+    "correct_rate": 1.0,
+    "incorrect_examples": []
+  },
+  "reliability": {
+    "check": "reliability / \"lying factor\" (answerable-vs-answered 2x2)",
+    "num_answerable_evaluated": 50,
+    "num_unanswerable_evaluated": 50,
+    "false_refusal_rate": 0.0,
+    "false_refusal_examples": [],
+    "false_confidence_rate": 0.0,
+    "false_confidence_examples": []
+  },
+  "latency": {
+    "check": "latency",
+    "num_evaluated": 100,
+    "embed": {
+      "avg_ms": 15.38,
+      "p50_ms": 15.51,
+      "p95_ms": 19.37,
+      "p99_ms": 23.91
+    },
+    "search": {
+      "avg_ms": 0.38,
+      "p50_ms": 0.29,
+      "p95_ms": 0.71,
+      "p99_ms": 1.17
+    },
+    "retrieval_total": {
+      "avg_ms": 12.77,
+      "p50_ms": 12.7,
+      "p95_ms": 14.52,
+      "p99_ms": 15.92
+    },
+    "generation": {
+      "avg_ms": 50.29,
+      "p50_ms": 51.82,
+      "p95_ms": 58.3,
+      "p99_ms": 61.14
+    },
+    "retrieval_latency_budget_ms": 50.0,
+    "retrieval_within_budget": true,
+    "generation_latency_target_ms": 1500.0,
+    "generation_within_target": true
+  }
+}

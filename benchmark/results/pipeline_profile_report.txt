@@ -1,0 +1,126 @@
+================================================================================
+RAG PIPELINE PERFORMANCE PROFILING REPORT (cProfile)
+Total Instrumented Queries: 10 (English, Hindi, Marathi)
+================================================================================
+
+--- TOP 30 FUNCTIONS BY CUMULATIVE TIME ---
+         22075 function calls (22055 primitive calls) in 1.200 seconds
+
+   Ordered by: cumulative time
+   List reduced from 291 to 30 due to restriction <30>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       10    0.000    0.000    1.200    0.120 runners.py:160(run)
+       30    0.000    0.000    1.183    0.039 base_events.py:618(run_until_complete)
+       30    0.000    0.000    1.181    0.039 windows_events.py:317(run_forever)
+       30    0.001    0.000    1.180    0.039 base_events.py:594(run_forever)
+      220    0.004    0.000    1.179    0.005 base_events.py:1859(_run_once)
+       10    0.000    0.000    1.150    0.115 runners.py:86(run)
+      220    0.001    0.000    0.992    0.005 windows_events.py:442(select)
+      230    0.003    0.000    0.992    0.004 windows_events.py:812(_poll)
+      340    0.985    0.003    0.985    0.003 {built-in method _overlapped.GetQueuedCompletionStatus}
+      420    0.001    0.000    0.181    0.000 events.py:82(_run)
+      420    0.002    0.000    0.180    0.000 {method 'run' of '_contextvars.Context' objects}
+       80    0.003    0.000    0.139    0.002 orchestrator.py:57(execute)
+       24    0.000    0.000    0.132    0.005 threading.py:945(start)
+       24    0.000    0.000    0.129    0.005 threading.py:611(wait)
+       38    0.000    0.000    0.129    0.003 threading.py:295(wait)
+      162    0.128    0.001    0.128    0.001 {method 'acquire' of '_thread.lock' objects}
+      140    0.001    0.000    0.121    0.001 threads.py:12(to_thread)
+       70    0.001    0.000    0.121    0.002 base_events.py:816(run_in_executor)
+       70    0.001    0.000    0.115    0.002 thread.py:161(submit)
+       70    0.001    0.000    0.112    0.002 thread.py:180(_adjust_thread_count)
+       10    0.000    0.000    0.039    0.004 runners.py:62(__exit__)
+       10    0.000    0.000    0.039    0.004 runners.py:65(close)
+       20    0.000    0.000    0.024    0.001 base_events.py:565(shutdown_default_executor)
+       10    0.000    0.000    0.011    0.001 runners.py:58(__enter__)
+       20    0.000    0.000    0.011    0.001 runners.py:131(_lazy_init)
+       10    0.000    0.000    0.011    0.001 events.py:808(new_event_loop)
+       10    0.000    0.000    0.011    0.001 events.py:693(new_event_loop)
+       10    0.000    0.000    0.011    0.001 windows_events.py:312(__init__)
+       10    0.000    0.000    0.011    0.001 proactor_events.py:631(__init__)
+      130    0.001    0.000    0.010    0.000 proactor_events.py:789(_loop_self_reading)
+
+
+
+
+--- TOP 30 FUNCTIONS BY SELF TIME (PER-FUNCTION OVERHEAD) ---
+         22075 function calls (22055 primitive calls) in 1.200 seconds
+
+   Ordered by: internal time
+   List reduced from 291 to 30 due to restriction <30>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      340    0.985    0.003    0.985    0.003 {built-in method _overlapped.GetQueuedCompletionStatus}
+      162    0.128    0.001    0.128    0.001 {method 'acquire' of '_thread.lock' objects}
+      110    0.005    0.000    0.005    0.000 {method 'WSARecv' of '_overlapped.Overlapped' objects}
+      220    0.004    0.000    1.179    0.005 base_events.py:1859(_run_once)
+       10    0.004    0.000    0.004    0.000 {method 'connect' of '_socket.socket' objects}
+       80    0.003    0.000    0.139    0.002 orchestrator.py:57(execute)
+      230    0.003    0.000    0.992    0.004 windows_events.py:812(_poll)
+       24    0.002    0.000    0.002    0.000 {built-in method _thread.start_new_thread}
+      350    0.002    0.000    0.002    0.000 {method 'search' of 're.Pattern' objects}
+      200    0.002    0.000    0.002    0.000 {method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects}
+       30    0.002    0.000    0.002    0.000 {function socket.close at 0x000001FA2B9F4CC0}
+      420    0.002    0.000    0.180    0.000 {method 'run' of '_contextvars.Context' objects}
+      110    0.001    0.000    0.009    0.000 windows_events.py:458(recv)
+       10    0.001    0.000    0.002    0.000 pre_retrieval.py:379(check_off_topic_query)
+      353    0.001    0.000    0.003    0.000 base_events.py:781(_call_soon)
+       30    0.001    0.000    0.001    0.000 socket.py:220(__init__)
+      420    0.001    0.000    0.181    0.000 events.py:82(_run)
+       10    0.001    0.000    0.001    0.000 {method 'bind' of '_socket.socket' objects}
+      353    0.001    0.000    0.001    0.000 events.py:35(__init__)
+       80    0.001    0.000    0.001    0.000 {method 'getresult' of '_overlapped.Overlapped' objects}
+       70    0.001    0.000    0.115    0.002 thread.py:161(submit)
+      350    0.001    0.000    0.004    0.000 base_events.py:752(call_soon)
+      110    0.001    0.000    0.002    0.000 windows_events.py:765(_register)
+      290    0.001    0.000    0.001    0.000 {built-in method builtins.round}
+       10    0.001    0.000    0.002    0.000 answer_cache.py:43(add)
+       30    0.001    0.000    1.180    0.039 base_events.py:594(run_forever)
+      104    0.001    0.000    0.001    0.000 threading.py:243(__init__)
+       70    0.001    0.000    0.121    0.002 base_events.py:816(run_in_executor)
+       70    0.001    0.000    0.003    0.000 futures.py:365(_chain_future)
+      130    0.001    0.000    0.010    0.000 proactor_events.py:789(_loop_self_reading)
+
+
+
+
+--- TOP 30 FUNCTIONS BY CALL COUNT ---
+         22075 function calls (22055 primitive calls) in 1.200 seconds
+
+   Ordered by: call count
+   List reduced from 291 to 30 due to restriction <30>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      660    0.000    0.000    0.000    0.000 {method 'get' of 'dict' objects}
+  624/604    0.000    0.000    0.000    0.000 {built-in method builtins.len}
+      573    0.000    0.000    0.000    0.000 base_events.py:1954(get_debug)
+      513    0.000    0.000    0.000    0.000 base_events.py:518(_check_closed)
+      485    0.001    0.000    0.001    0.000 {built-in method builtins.hasattr}
+      480    0.001    0.000    0.001    0.000 base_futures.py:14(isfuture)
+      444    0.001    0.000    0.001    0.000 threading.py:271(__enter__)
+      444    0.001    0.000    0.001    0.000 threading.py:274(__exit__)
+      442    0.000    0.000    0.000    0.000 {method 'append' of 'list' objects}
+      420    0.001    0.000    0.181    0.000 events.py:82(_run)
+      420    0.000    0.000    0.000    0.000 {method 'popleft' of 'collections.deque' objects}
+      420    0.002    0.000    0.180    0.000 {method 'run' of '_contextvars.Context' objects}
+      391    0.000    0.000    0.000    0.000 {method 'append' of 'collections.deque' objects}
+      374    0.000    0.000    0.000    0.000 {method '__exit__' of '_thread.RLock' objects}
+      360    0.000    0.000    0.000    0.000 {built-in method builtins.isinstance}
+      353    0.001    0.000    0.003    0.000 base_events.py:781(_call_soon)
+      353    0.001    0.000    0.001    0.000 events.py:35(__init__)
+      350    0.001    0.000    0.004    0.000 base_events.py:752(call_soon)
+      350    0.002    0.000    0.002    0.000 {method 'search' of 're.Pattern' objects}
+      350    0.000    0.000    0.000    0.000 {method '__enter__' of '_thread.RLock' objects}
+      340    0.985    0.003    0.985    0.003 {built-in method _overlapped.GetQueuedCompletionStatus}
+      300    0.001    0.000    0.001    0.000 hybrid_merge.py:35(to_dict)
+      290    0.001    0.000    0.001    0.000 {built-in method builtins.round}
+      268    0.000    0.000    0.000    0.000 {built-in method time.monotonic}
+      264    0.000    0.000    0.000    0.000 {method '__exit__' of '_thread.lock' objects}
+      260    0.000    0.000    0.000    0.000 {method 'lower' of 'str' objects}
+      240    0.000    0.000    0.000    0.000 {built-in method time.perf_counter}
+      240    0.000    0.000    0.000    0.000 {method 'clear' of 'list' objects}
+      230    0.003    0.000    0.992    0.004 windows_events.py:812(_poll)
+      220    0.000    0.000    0.000    0.000 base_events.py:701(time)
+
+

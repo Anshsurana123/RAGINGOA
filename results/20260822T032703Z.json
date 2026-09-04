@@ -1,0 +1,115 @@
+{
+  "meta": {
+    "target_root": "C:\\Users\\ANSH\\.gemini\\antigravity\\scratch\\HHGOAragmodel",
+    "generation_backend": "openai",
+    "generation_model_hint": "openai/gpt-oss-120b",
+    "language": "mar",
+    "split": "train",
+    "num_answerable": 5,
+    "num_unanswerable": 5,
+    "num_examples": 10,
+    "num_chunks": 220,
+    "top_k": 5,
+    "seed": 42,
+    "num_errored": 0
+  },
+  "retrieval": {
+    "check": "retrieval (reference-based)",
+    "num_evaluated": 5,
+    "top_k": 5,
+    "cross_lingual": {
+      "recall_at_k": {
+        "1": 1.0,
+        "3": 1.0,
+        "5": 1.0
+      },
+      "mrr": 1.0
+    },
+    "same_language": {
+      "recall_at_k": {
+        "1": 1.0,
+        "3": 1.0,
+        "5": 1.0
+      },
+      "mrr": 1.0
+    }
+  },
+  "faithfulness": {
+    "check": "faithfulness / hallucination (reference-free, LLM-as-judge)",
+    "num_evaluated": 10,
+    "faithful_rate": 0.6,
+    "hallucination_rate": 0.4,
+    "num_confident_answers": 5,
+    "self_report_precision": 1.0,
+    "self_report_disagreements": [],
+    "hallucinated_examples": [
+      {
+        "query": "how to start a private equity firm",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The answer's claim that the documents lack relevant information is not directly supported by the provided context"
+      },
+      {
+        "query": "what is an aliquot bond",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The context includes relevant information, so the claim that it lacks information is unsupported"
+      },
+      {
+        "query": "us forest service everett wa phone number",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The claim that the documents lack relevant information is not directly supported by the provided context"
+      },
+      {
+        "query": "positive effects of wellbutrin",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "Answer asserts the documents lack relevant information, but this claim is not supported by the provided context"
+      }
+    ]
+  },
+  "correctness": {
+    "check": "correctness (reference-based, LLM-as-judge)",
+    "num_evaluated": 5,
+    "correct_rate": 1.0,
+    "incorrect_examples": []
+  },
+  "reliability": {
+    "check": "reliability / \"lying factor\" (answerable-vs-answered 2x2)",
+    "num_answerable_evaluated": 5,
+    "num_unanswerable_evaluated": 5,
+    "false_refusal_rate": 0.0,
+    "false_refusal_examples": [],
+    "false_confidence_rate": 0.0,
+    "false_confidence_examples": []
+  },
+  "latency": {
+    "check": "latency",
+    "num_evaluated": 10,
+    "embed": {
+      "avg_ms": 16.96,
+      "p50_ms": 15.39,
+      "p95_ms": 25.14,
+      "p99_ms": 25.95
+    },
+    "search": {
+      "avg_ms": 0.18,
+      "p50_ms": 0.13,
+      "p95_ms": 0.33,
+      "p99_ms": 0.72
+    },
+    "retrieval_total": {
+      "avg_ms": 12.51,
+      "p50_ms": 12.56,
+      "p95_ms": 13.22,
+      "p99_ms": 13.32
+    },
+    "generation": {
+      "avg_ms": 45.38,
+      "p50_ms": 45.56,
+      "p95_ms": 46.11,
+      "p99_ms": 46.14
+    },
+    "retrieval_latency_budget_ms": 50.0,
+    "retrieval_within_budget": true,
+    "generation_latency_target_ms": 1500.0,
+    "generation_within_target": true
+  }
+}

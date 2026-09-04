@@ -6,6 +6,24 @@ from typing import Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, Field
 
 
+class DeclineReason:
+    """Standardized decline reason codes across the pipeline."""
+    EMPTY_QUERY = "EMPTY_QUERY"
+    UNSAFE_CONTENT = "UNSAFE_CONTENT"
+    INDIRECT_PROMPT_INJECTION = "INDIRECT_PROMPT_INJECTION"
+    INTENT_OUT_OF_SCOPE = "INTENT_OUT_OF_SCOPE"
+    OFF_TOPIC_CENTROID = "OFF_TOPIC_CENTROID"
+    LOW_RETRIEVAL_CONFIDENCE = "LOW_RETRIEVAL_CONFIDENCE"
+    NO_RESULTS_FOUND = "NO_RESULTS_FOUND"
+    INDEX_UNAVAILABLE = "INDEX_UNAVAILABLE"
+    MODEL_UNAVAILABLE = "MODEL_UNAVAILABLE"
+    DEPENDENCY_UNAVAILABLE = "DEPENDENCY_UNAVAILABLE"
+    TIMEOUT = "TIMEOUT"
+    MALFORMED_INPUT = "MALFORMED_INPUT"
+    UNGROUNDED_ANSWER = "UNGROUNDED_ANSWER"
+    STT_ERROR = "STT_ERROR"
+
+
 class StageTiming(BaseModel):
     """Execution timing and status metrics for an individual pipeline stage."""
     stage: str
@@ -13,6 +31,7 @@ class StageTiming(BaseModel):
     success: bool
     fallback_used: bool = False
     details: Optional[str] = None
+    error: Optional[str] = None
 
 
 class RetrievedChunk(BaseModel):

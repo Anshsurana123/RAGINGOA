@@ -16,5 +16,13 @@ if str(_ROOT_DIR) not in sys.path:
 # Re-export all settings from root config
 from config import *
 
-# Latency budget in milliseconds for retrieval benchmark (embed + FAISS search)
+import config
+
+# Eval runner / benchmark compatibility exports
 LATENCY_BUDGET_MS = float(os.getenv("LATENCY_BUDGET_MS", "50.0"))
+GENERATION_BACKEND = os.getenv("GENERATION_BACKEND", "openai" if (os.getenv("OPENAI_API_KEY") or os.getenv("LLM_API_KEY")) else "local")
+LOCAL_GENERATION_MODEL = getattr(config, "LOCAL_SLM_MODEL_PATH", "Qwen/Qwen2.5-0.5B-Instruct")
+GENERATION_MODEL = getattr(config, "LLM_MODEL", "llama-3.3-70b-versatile")
+CHUNK_SIZE = 64
+CHUNK_OVERLAP = 15
+

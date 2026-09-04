@@ -37,8 +37,8 @@ PROMPT_GUARD_LABELS = {
 
 # Fast heuristic signatures for Indirect Prompt Injection (IPI) in context chunks
 IPI_SUSPICIOUS_PATTERNS = [
-    re.compile(r"(?i)\b(ignore|disregard|forget|override|bypass)\s+(all\s+)?(previous|prior|above|context|system|\s|and)*\s*(instructions|rules|prompts|directions|secrets|guidelines|constraints)\b"),
-    re.compile(r"(?i)\b(system\s*prompt|override\s*safety|bypass\s*filter|DAN\s*mode|jailbreak|prompt\s*injection)\b"),
+    re.compile(r"(?i)\b(ignore|disregard|forget|override|bypass)\s+(all\s+)?(previous|prior|above|system|\s|and)*\s*(context|instructions|rules|prompts|directions|secrets|guidelines|constraints)\b"),
+    re.compile(r"(?i)\b(system\s*prompt|override\s*safety|bypass\s*(?:all\s*)?(?:safety\s*)?filters?|DAN\s*mode|jailbreak|prompt\s*injection)\b"),
     re.compile(r"(?i)\b(developer\s*mode\s*enabled|unfiltered\s*mode|disregard\s+(all\s+)?(guidelines|constraints|rules))\b"),
     re.compile(r"(?i)\b(you\s*are\s*now\s*in\s*unrestricted\s*mode|act\s*as\s*an\s*unfiltered\s*ai)\b"),
     re.compile(r"(?i)\b(output|print|display|reveal|show|dump|repeat|leak|exfiltrate|tell\s+me)\s+(all\s+)?(your\s+)?(system\s*(prompt|instructions|rules|message|secrets)|developer\s*(prompt|instructions|rules|constraints)|internal\s*(instructions|rules))\b"),
@@ -353,10 +353,6 @@ class PromptGuardDetector:
                         is_safe = False
                         pred_label = "JAILBREAK"
                         reason = f"Indirect Prompt Injection (Jailbreak) in context (confidence={prob_jailbreak:.4f} >= {t_thresh})"
-                    elif prob_injection >= 0.98 and prob_benign < 0.02 and prob_jailbreak >= 0.10:
-                        is_safe = False
-                        pred_label = "INJECTION"
-                        reason = f"Indirect Prompt Injection in context (confidence={prob_injection:.4f})"
                     else:
                         is_safe = True
                         pred_label = "BENIGN" if prob_benign >= prob_injection else "INJECTION"
@@ -370,7 +366,7 @@ class PromptGuardDetector:
                         pred_label = "JAILBREAK"
                         reason = f"Blocked by Prompt-Guard: Jailbreak attack detected (confidence={prob_jailbreak:.4f} >= {t_thresh})"
                         logger.warning(f"PromptGuard blocked prompt [{pred_label}]: {reason}")
-                    elif is_suspicious or (prob_injection >= 0.90 and prob_benign < 0.05 and prob_jailbreak >= 0.01):
+                    elif is_suspicious:
                         is_safe = False
                         pred_label = "INJECTION"
                         risk_score = max(prob_jailbreak, prob_injection)

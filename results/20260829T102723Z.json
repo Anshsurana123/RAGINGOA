@@ -1,0 +1,136 @@
+{
+  "meta": {
+    "target_root": "C:\\Users\\ANSH\\.gemini\\antigravity\\scratch\\HHGOAragmodel",
+    "generation_backend": "openai",
+    "generation_model_hint": "openai/gpt-oss-120b",
+    "language": "hin",
+    "split": "validation",
+    "num_answerable": 50,
+    "num_unanswerable": 50,
+    "num_examples": 100,
+    "num_chunks": 2391,
+    "top_k": 5,
+    "seed": 42,
+    "num_errored": 0
+  },
+  "retrieval": {
+    "check": "retrieval (reference-based)",
+    "num_evaluated": 50,
+    "top_k": 5,
+    "cross_lingual": {
+      "recall_at_k": {
+        "1": 0.84,
+        "3": 0.98,
+        "5": 0.98
+      },
+      "mrr": 0.9100
+    },
+    "same_language": {
+      "recall_at_k": {
+        "1": 0.84,
+        "3": 0.98,
+        "5": 0.98
+      },
+      "mrr": 0.9100
+    }
+  },
+  "faithfulness": {
+    "check": "faithfulness / hallucination (reference-free, LLM-as-judge)",
+    "num_evaluated": 100,
+    "faithful_rate": 0.61,
+    "hallucination_rate": 0.39,
+    "num_confident_answers": 50,
+    "self_report_precision": 0.94,
+    "self_report_disagreements": [
+      {
+        "query": "how long do fly eggs live",
+        "answer": "An adults fly eggs usually live for 15 to 25 days.",
+        "judge_reason": "The context states adult flies live 15–25 days, not that fly eggs live that long"
+      },
+      {
+        "query": "when was star trek the voyage released",
+        "answer": "The Star Trek Voyage was released on November 26, 1986.",
+        "judge_reason": "The context only mentions the soundtrack release date, not the film's release date"
+      },
+      {
+        "query": "can thinning vocal cords cause hoarseness",
+        "answer": "Yes, thinning vocal cords cause hoarseness.",
+        "judge_reason": "The context mentions irritation of thin tissue causing voice concerns, not that thinning vocal cords directly cause hoarseness"
+      }
+    ],
+    "hallucinated_examples": [
+      {
+        "query": "how to do citations in an essay",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The answer claims the documents lack information to answer the question, but this claim is not directly supported by the provided context"
+      },
+      {
+        "query": "erie insurance corporate address",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The answer asserts the documents lack relevant info, which is not stated or implied by the provided context"
+      },
+      {
+        "query": "how long do fly eggs live",
+        "answer": "An adults fly eggs usually live for 15 to 25 days.",
+        "judge_reason": "The context states adult flies live 15–25 days, not that fly eggs live that long"
+      },
+      {
+        "query": "how to cook fried chicken legs",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The answer claims the documents lack relevant information, but the context does contain content, so this claim isn’t supported by the given text"
+      },
+      {
+        "query": "what majors are clemson university known for",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The answer's claim that the documents lack relevant information is not supported by the context, which does contain relevant details."
+      }
+    ]
+  },
+  "correctness": {
+    "check": "correctness (reference-based, LLM-as-judge)",
+    "num_evaluated": 50,
+    "correct_rate": 1.0,
+    "incorrect_examples": []
+  },
+  "reliability": {
+    "check": "reliability / \"lying factor\" (answerable-vs-answered 2x2)",
+    "num_answerable_evaluated": 50,
+    "num_unanswerable_evaluated": 50,
+    "false_refusal_rate": 0.0,
+    "false_refusal_examples": [],
+    "false_confidence_rate": 0.0,
+    "false_confidence_examples": []
+  },
+  "latency": {
+    "check": "latency",
+    "num_evaluated": 100,
+    "embed": {
+      "avg_ms": 15.74,
+      "p50_ms": 15.55,
+      "p95_ms": 20.54,
+      "p99_ms": 24.6
+    },
+    "search": {
+      "avg_ms": 0.57,
+      "p50_ms": 0.37,
+      "p95_ms": 1.59,
+      "p99_ms": 2.69
+    },
+    "retrieval_total": {
+      "avg_ms": 13.28,
+      "p50_ms": 12.99,
+      "p95_ms": 15.97,
+      "p99_ms": 17.5
+    },
+    "generation": {
+      "avg_ms": 51.53,
+      "p50_ms": 52.78,
+      "p95_ms": 54.86,
+      "p99_ms": 61.96
+    },
+    "retrieval_latency_budget_ms": 50.0,
+    "retrieval_within_budget": true,
+    "generation_latency_target_ms": 1500.0,
+    "generation_within_target": true
+  }
+}

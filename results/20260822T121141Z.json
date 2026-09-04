@@ -1,0 +1,94 @@
+{
+  "meta": {
+    "target_root": "C:\\Users\\ANSH\\.gemini\\antigravity\\scratch\\HHGOAragmodel",
+    "generation_backend": "openai",
+    "generation_model_hint": "openai/gpt-oss-120b",
+    "language": "hin",
+    "split": "validation",
+    "num_answerable": 25,
+    "num_unanswerable": 25,
+    "num_examples": 50,
+    "num_chunks": 1166,
+    "top_k": 5,
+    "seed": 42,
+    "num_errored": 0
+  },
+  "retrieval": {
+    "check": "retrieval (reference-based)",
+    "num_evaluated": 25,
+    "top_k": 5,
+    "cross_lingual": {
+      "recall_at_k": {
+        "1": 0.88,
+        "3": 1.0,
+        "5": 1.0
+      },
+      "mrr": 0.9333
+    },
+    "same_language": {
+      "recall_at_k": {
+        "1": 0.88,
+        "3": 1.0,
+        "5": 1.0
+      },
+      "mrr": 0.9333
+    }
+  },
+  "faithfulness": {
+    "check": "faithfulness / hallucination (reference-free, LLM-as-judge)",
+    "num_evaluated": 50,
+    "faithful_rate": 1.0,
+    "hallucination_rate": 0.0,
+    "num_confident_answers": 25,
+    "self_report_precision": 1.0,
+    "self_report_disagreements": [],
+    "hallucinated_examples": []
+  },
+  "correctness": {
+    "check": "correctness (reference-based, LLM-as-judge)",
+    "num_evaluated": 25,
+    "correct_rate": 1.0,
+    "incorrect_examples": []
+  },
+  "reliability": {
+    "check": "reliability / \"lying factor\" (answerable-vs-answered 2x2)",
+    "num_answerable_evaluated": 25,
+    "num_unanswerable_evaluated": 25,
+    "false_refusal_rate": 0.0,
+    "false_refusal_examples": [],
+    "false_confidence_rate": 0.0,
+    "false_confidence_examples": []
+  },
+  "latency": {
+    "check": "latency",
+    "num_evaluated": 50,
+    "embed": {
+      "avg_ms": 15.84,
+      "p50_ms": 15.6,
+      "p95_ms": 19.77,
+      "p99_ms": 26.28
+    },
+    "search": {
+      "avg_ms": 0.31,
+      "p50_ms": 0.23,
+      "p95_ms": 0.65,
+      "p99_ms": 1.0
+    },
+    "retrieval_total": {
+      "avg_ms": 12.82,
+      "p50_ms": 12.88,
+      "p95_ms": 13.95,
+      "p99_ms": 14.41
+    },
+    "generation": {
+      "avg_ms": 51.97,
+      "p50_ms": 52.47,
+      "p95_ms": 59.86,
+      "p99_ms": 61.48
+    },
+    "retrieval_latency_budget_ms": 50.0,
+    "retrieval_within_budget": true,
+    "generation_latency_target_ms": 1500.0,
+    "generation_within_target": true
+  }
+}

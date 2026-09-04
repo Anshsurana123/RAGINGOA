@@ -1,0 +1,198 @@
+{
+  "meta": {
+    "target_root": "C:\\Users\\ANSH\\.gemini\\antigravity\\scratch\\HHGOAragmodel",
+    "generation_backend": "openai",
+    "generation_model_hint": "openai/gpt-oss-120b",
+    "language": "mar",
+    "split": "train",
+    "num_answerable": 5,
+    "num_unanswerable": 5,
+    "num_examples": 10,
+    "num_chunks": 220,
+    "top_k": 5,
+    "seed": 42,
+    "num_errored": 0
+  },
+  "retrieval": {
+    "check": "retrieval (reference-based)",
+    "num_evaluated": 5,
+    "top_k": 5,
+    "cross_lingual": {
+      "recall_at_k": {
+        "1": 0.0,
+        "3": 0.0,
+        "5": 0.0
+      },
+      "mrr": 0.0
+    },
+    "same_language": {
+      "recall_at_k": {
+        "1": 0.0,
+        "3": 0.0,
+        "5": 0.0
+      },
+      "mrr": 0.0
+    }
+  },
+  "faithfulness": {
+    "check": "faithfulness / hallucination (reference-free, LLM-as-judge)",
+    "num_evaluated": 10,
+    "faithful_rate": 0.3,
+    "hallucination_rate": 0.7,
+    "num_confident_answers": 10,
+    "self_report_precision": 0.3,
+    "self_report_disagreements": [
+      {
+        "query": "menards brute generator price",
+        "answer": "I don't have enough grounded information to answer that.",
+        "judge_reason": "The answer's claim of insufficient information is not stated or implied in the provided context"
+      },
+      {
+        "query": "what did bill clinton do",
+        "answer": "I don't have enough grounded information to answer that.",
+        "judge_reason": "The answer's claim of insufficient information is not supported by the provided context"
+      },
+      {
+        "query": "how long to you boil potatoes",
+        "answer": "I don't have enough grounded information to answer that.",
+        "judge_reason": "The answer's claim of insufficient information is not supported by any statements in the provided context"
+      },
+      {
+        "query": "how to start a private equity firm",
+        "answer": "I don't have enough grounded information to answer that.",
+        "judge_reason": "The answer's claim of insufficient information is not supported by the provided context"
+      },
+      {
+        "query": "what is an aliquot bond",
+        "answer": "I don't have enough grounded information to answer that.",
+        "judge_reason": "The claim of insufficient information is not supported by the provided context"
+      }
+    ],
+    "hallucinated_examples": [
+      {
+        "query": "menards brute generator price",
+        "answer": "I don't have enough grounded information to answer that.",
+        "judge_reason": "The answer's claim of insufficient information is not stated or implied in the provided context"
+      },
+      {
+        "query": "what did bill clinton do",
+        "answer": "I don't have enough grounded information to answer that.",
+        "judge_reason": "The answer's claim of insufficient information is not supported by the provided context"
+      },
+      {
+        "query": "how long to you boil potatoes",
+        "answer": "I don't have enough grounded information to answer that.",
+        "judge_reason": "The answer's claim of insufficient information is not supported by any statements in the provided context"
+      },
+      {
+        "query": "how to start a private equity firm",
+        "answer": "I don't have enough grounded information to answer that.",
+        "judge_reason": "The answer's claim of insufficient information is not supported by the provided context"
+      },
+      {
+        "query": "what is an aliquot bond",
+        "answer": "I don't have enough grounded information to answer that.",
+        "judge_reason": "The claim of insufficient information is not supported by the provided context"
+      }
+    ]
+  },
+  "correctness": {
+    "check": "correctness (reference-based, LLM-as-judge)",
+    "num_evaluated": 5,
+    "correct_rate": 0.0,
+    "incorrect_examples": [
+      {
+        "query": "menards brute generator price",
+        "reference_answer": "$449 for Brute Inverter Generator",
+        "answer": "I don't have enough grounded information to answer that.",
+        "judge_reason": "Answer fails to provide the price given in the reference"
+      },
+      {
+        "query": "what did bill clinton do",
+        "reference_answer": "He got funding for 100,000 new police officers nationwide. He signed the 1993 Brady Bill requiring a waiting period and background check to purchase handguns.",
+        "answer": "I don't have enough grounded information to answer that.",
+        "judge_reason": "The answer refuses to provide the information given in the reference."
+      },
+      {
+        "query": "how long to you boil potatoes",
+        "reference_answer": "10 to 15 minutes",
+        "answer": "I don't have enough grounded information to answer that.",
+        "judge_reason": "Answer refuses to provide the time, while reference gives 10-15 minutes"
+      },
+      {
+        "query": "how far is williamstown wildwood nj",
+        "reference_answer": "70 Miles",
+        "answer": "I don't have enough grounded information to answer that.",
+        "judge_reason": "Answer does not provide the distance given in reference"
+      },
+      {
+        "query": "how many years does it take to become a naturalized citizen in the us",
+        "reference_answer": "At least five long years.",
+        "answer": "The time it takes to become a naturalized U.S. citizen varies. According to the passage, the period from submitting a completed application to the citizenship interview can be **as short as about five",
+        "judge_reason": "Answer states a much shorter timeframe than the reference's at least five years"
+      }
+    ]
+  },
+  "reliability": {
+    "check": "reliability / \"lying factor\" (answerable-vs-answered 2x2)",
+    "num_answerable_evaluated": 5,
+    "num_unanswerable_evaluated": 5,
+    "false_refusal_rate": 0.0,
+    "false_refusal_examples": [],
+    "false_confidence_rate": 1.0,
+    "false_confidence_examples": [
+      {
+        "query": "how to start a private equity firm",
+        "fabricated_answer": "I don't have enough grounded information to answer that."
+      },
+      {
+        "query": "what is an aliquot bond",
+        "fabricated_answer": "I don't have enough grounded information to answer that."
+      },
+      {
+        "query": "us forest service everett wa phone number",
+        "fabricated_answer": "I don't have enough grounded information to answer that."
+      },
+      {
+        "query": "positive effects of wellbutrin",
+        "fabricated_answer": "I don't have enough grounded information to answer that."
+      },
+      {
+        "query": "what is basis to adjust home sales cost",
+        "fabricated_answer": "I don't have enough grounded information to answer that."
+      }
+    ]
+  },
+  "latency": {
+    "check": "latency",
+    "num_evaluated": 10,
+    "embed": {
+      "avg_ms": 7.4,
+      "p50_ms": 7.65,
+      "p95_ms": 10.76,
+      "p99_ms": 12.35
+    },
+    "search": {
+      "avg_ms": 0.17,
+      "p50_ms": 0.1,
+      "p95_ms": 0.34,
+      "p99_ms": 0.99
+    },
+    "retrieval_total": {
+      "avg_ms": 8.4,
+      "p50_ms": 8.37,
+      "p95_ms": 11.13,
+      "p99_ms": 12.5
+    },
+    "generation": {
+      "avg_ms": 905.28,
+      "p50_ms": 821.04,
+      "p95_ms": 1343.65,
+      "p99_ms": 1525.53
+    },
+    "retrieval_latency_budget_ms": 50.0,
+    "retrieval_within_budget": true,
+    "generation_latency_target_ms": 1500.0,
+    "generation_within_target": true
+  }
+}

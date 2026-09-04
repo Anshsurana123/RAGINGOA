@@ -5,12 +5,15 @@ Directly extracts grounded factual answers from the highest-ranked retrieved pas
 Avoids LLM API calls and network latency for factoid question-answering.
 """
 
+import logging
 from typing import Any, Dict, List, Optional
 import numpy as np
 import re
 import config
 from chunking.metadata import split_sentences_multilingual
 from generation.answer_cache import get_answer_cache
+
+logger = logging.getLogger(__name__)
 
 
 def extract_answer_from_passage(
@@ -142,7 +145,8 @@ def synthesize_textrank_svd(
         top_indices = sorted(np.argsort(final_scores)[::-1][:max_sentences])
         
         return " ".join([candidate_sentences[i] for i in top_indices])
-    except Exception:
+    except Exception as e:
+        logger.warning(f"TextRank SVD synthesis failed ({e}); falling back to passage extraction")
         return extract_answer_from_passage(query, candidate_chunks[0])
 
 
@@ -152,6 +156,7 @@ def generate_extractive(
     query_vector: Optional[np.ndarray] = None,
     target_lang: Optional[str] = None,
     embedder: Optional[Any] = None,
+    bypass_cache: bool = False,
 ) -> Dict[str, Any]:
     """
     Primary non-LLM answer generation using:
@@ -166,10 +171,15 @@ def generate_extractive(
         }
     """
     # 1. Check Semantic Answer Cache for exact/near-exact gold match
-    if config.SEMANTIC_ANSWER_CACHE_ENABLED and query_vector is not None:
+    if config.SEMANTIC_ANSWER_CACHE_ENABLED and not bypass_cache and query_vector is not None:
         try:
             cache = get_answer_cache()
-            cached_match = cache.lookup(query, query_vector, threshold=config.SEMANTIC_ANSWER_CACHE_THRESHOLD)
+            cached_match = cache.lookup(
+                query_text=query,
+                query_vector=query_vector,
+                target_lang=target_lang or "en",
+                threshold=config.SEMANTIC_ANSWER_CACHE_THRESHOLD,
+            )
             if cached_match:
                 return {
                     "answer": cached_match["answer"],
@@ -177,8 +187,8 @@ def generate_extractive(
                     "source_chunk_id": f"gold_cache_{cached_match.get('matched_query', '')[:20]}",
                     "confidence": cached_match["similarity"],
                 }
-        except Exception:
-            pass
+        except Exception as e:
+            logger.warning(f"Semantic answer cache lookup encountered exception: {e}")
 
     if not retrieved_chunks:
         return {
@@ -203,4 +213,8 @@ def generate_extractive(
         "source_chunk_id": top_chunk.get("chunk_id"),
         "confidence": confidence,
     }
+
+
+# Convenient alias for clarity
+generate_extractive_answer = generate_extractive
 

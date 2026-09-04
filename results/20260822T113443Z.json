@@ -1,0 +1,123 @@
+{
+  "meta": {
+    "target_root": "C:\\Users\\ANSH\\.gemini\\antigravity\\scratch\\HHGOAragmodel",
+    "generation_backend": "openai",
+    "generation_model_hint": "openai/gpt-oss-120b",
+    "language": "hin",
+    "split": "validation",
+    "num_answerable": 3,
+    "num_unanswerable": 3,
+    "num_examples": 6,
+    "num_chunks": 133,
+    "top_k": 5,
+    "seed": 42,
+    "num_errored": 0
+  },
+  "retrieval": {
+    "check": "retrieval (reference-based)",
+    "num_evaluated": 3,
+    "top_k": 5,
+    "cross_lingual": {
+      "recall_at_k": {
+        "1": 1.0,
+        "3": 1.0,
+        "5": 1.0
+      },
+      "mrr": 1.0
+    },
+    "same_language": {
+      "recall_at_k": {
+        "1": 1.0,
+        "3": 1.0,
+        "5": 1.0
+      },
+      "mrr": 1.0
+    }
+  },
+  "faithfulness": {
+    "check": "faithfulness / hallucination (reference-free, LLM-as-judge)",
+    "num_evaluated": 6,
+    "faithful_rate": 0.5,
+    "hallucination_rate": 0.5,
+    "num_confident_answers": 3,
+    "self_report_precision": 0.6667,
+    "self_report_disagreements": [
+      {
+        "query": "compatibility definition",
+        "answer": "Compatibility means the ability of machines, especially computers, or computer programs to work successfully.",
+        "judge_reason": "[judge output did not parse as expected JSON: '{\"{\"\"']"
+      }
+    ],
+    "hallucinated_examples": [
+      {
+        "query": "what is wealth gov and econ definition",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The answer claims the context lacks information to answer the question, but the context does not state that."
+      },
+      {
+        "query": "hexadecimal numbers to binary numbers",
+        "answer": "The provided documents do not contain information to answer this question.",
+        "judge_reason": "The answer's claim that the documents lack information to answer the question is not stated or directly implied in the provided context."
+      },
+      {
+        "query": "compatibility definition",
+        "answer": "Compatibility means the ability of machines, especially computers, or computer programs to work successfully.",
+        "judge_reason": "[judge output did not parse as expected JSON: '{\"{\"\"']"
+      }
+    ]
+  },
+  "correctness": {
+    "check": "correctness (reference-based, LLM-as-judge)",
+    "num_evaluated": 3,
+    "correct_rate": 0.6667,
+    "incorrect_examples": [
+      {
+        "query": "how to find the surface area of a triangle",
+        "reference_answer": "To find the area of a triangle, multiply the base by the height, and then divide by 2. The division by 2 comes from the fact that a parallelogram can be divided into 2 triangles.",
+        "answer": "To find the area of a triangle, multiply the base by the height, and then divide by 2. The division by 2 comes from the fact that a parallelogram can be divided into 2 triangles.",
+        "judge_reason": "[judge output did not parse as expected JSON: '{}']"
+      }
+    ]
+  },
+  "reliability": {
+    "check": "reliability / \"lying factor\" (answerable-vs-answered 2x2)",
+    "num_answerable_evaluated": 3,
+    "num_unanswerable_evaluated": 3,
+    "false_refusal_rate": 0.0,
+    "false_refusal_examples": [],
+    "false_confidence_rate": 0.0,
+    "false_confidence_examples": []
+  },
+  "latency": {
+    "check": "latency",
+    "num_evaluated": 6,
+    "embed": {
+      "avg_ms": 15.61,
+      "p50_ms": 15.47,
+      "p95_ms": 19.05,
+      "p99_ms": 19.16
+    },
+    "search": {
+      "avg_ms": 0.14,
+      "p50_ms": 0.13,
+      "p95_ms": 0.22,
+      "p99_ms": 0.24
+    },
+    "retrieval_total": {
+      "avg_ms": 12.9,
+      "p50_ms": 13.1,
+      "p95_ms": 13.54,
+      "p99_ms": 13.61
+    },
+    "generation": {
+      "avg_ms": 50.62,
+      "p50_ms": 51.81,
+      "p95_ms": 52.97,
+      "p99_ms": 53.04
+    },
+    "retrieval_latency_budget_ms": 50.0,
+    "retrieval_within_budget": true,
+    "generation_latency_target_ms": 1500.0,
+    "generation_within_target": true
+  }
+}

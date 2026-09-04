@@ -18,6 +18,7 @@ import numpy as np
 
 import config
 from pipeline.schemas import (
+    DeclineReason,
     GuardrailFlags,
     QueryRequest,
     QueryResponse,
@@ -232,9 +233,32 @@ class RAGPipelineOrchestrator:
         # STAGE 4: Query Embedding & Pre-Retrieval Guardrail 2 - Off-Topic Check
         # -------------------------------------------------------------
         embed_start_t = time.perf_counter()
-        # MUST use 'query: ' prefix for retrieval query embedding
-        query_vector = await asyncio.to_thread(self.embedder.encode_queries, raw_query_text)
-        embed_ms = round((time.perf_counter() - embed_start_t) * 1000, 2)
+        try:
+            # MUST use 'query: ' prefix for retrieval query embedding
+            query_vector = await asyncio.to_thread(self.embedder.encode_queries, raw_query_text)
+            if query_vector is None or len(query_vector) == 0 or np.isnan(query_vector).any():
+                raise ValueError("Embedding model returned invalid, empty, or NaN vector")
+            embed_ms = round((time.perf_counter() - embed_start_t) * 1000, 2)
+        except Exception as embed_err:
+            embed_ms = round((time.perf_counter() - embed_start_t) * 1000, 2)
+            logger.error(f"Query embedding generation failed: {embed_err}")
+            timings.append(StageTiming(
+                stage="query_embedding",
+                ms=embed_ms,
+                success=False,
+                error=str(embed_err),
+                details=f"Embedding generation error: {embed_err}",
+            ))
+            guardrails.decline_reason_code = DeclineReason.MODEL_UNAVAILABLE
+            return self._build_declined_response(
+                query=raw_query_text,
+                transcript=transcript,
+                language=target_lang,
+                reason=f"Embedding service unavailable: {embed_err}",
+                guardrails=guardrails,
+                timings=timings,
+                start_t=start_pipeline_t,
+            )
         
         offtopic_start_t = time.perf_counter()
         is_on_topic, off_topic_dist, off_topic_reason = check_off_topic_query(
@@ -371,6 +395,26 @@ class RAGPipelineOrchestrator:
         # When cross_lingual is enabled, search across all indexed language partitions
         search_lang = None if request.cross_lingual else target_lang
         
+        # Verify indexes exist and are loaded
+        if not self.index_manager.indexes or all(getattr(idx.index, "ntotal", 0) == 0 for idx in self.index_manager.indexes.values()):
+            guardrails.decline_reason_code = DeclineReason.INDEX_UNAVAILABLE
+            timings.append(StageTiming(
+                stage="vector_retrieval_and_merge",
+                ms=0.0,
+                success=False,
+                error="FAISS indexes are unavailable or empty",
+                details="No active FAISS index partitions loaded",
+            ))
+            return self._build_declined_response(
+                query=raw_query_text,
+                transcript=transcript,
+                language=target_lang,
+                reason="Search index is currently unavailable.",
+                guardrails=guardrails,
+                timings=timings,
+                start_t=start_pipeline_t,
+            )
+        
         # Offload multi-index search and candidate merge to worker thread
         def _search_and_merge(q_vec, s_lang):
             strat_results: Dict[str, List[Dict[str, Any]]] = {}
@@ -382,17 +426,35 @@ class RAGPipelineOrchestrator:
                 )
             return merge_and_fuse_candidates(strat_results)
             
-        merged_candidates = await asyncio.to_thread(_search_and_merge, query_vector, search_lang)
-        
-        if not merged_candidates:
-            guardrails.off_topic_detected = True
-            guardrails.off_topic_reason = "No matching passages found in FAISS indexes"
-            guardrails.decline_reason_code = "LOW_RETRIEVAL_CONFIDENCE"
+        try:
+            merged_candidates = await asyncio.to_thread(_search_and_merge, query_vector, search_lang)
+        except Exception as search_err:
+            logger.error(f"FAISS search execution error: {search_err}")
+            guardrails.decline_reason_code = DeclineReason.INDEX_UNAVAILABLE
             timings.append(StageTiming(
                 stage="vector_retrieval_and_merge",
                 ms=round((time.perf_counter() - retrieval_start_t) * 1000, 2),
                 success=False,
-                fallback_used=True,
+                error=str(search_err),
+                details=f"FAISS search execution failed: {search_err}",
+            ))
+            return self._build_declined_response(
+                query=raw_query_text,
+                transcript=transcript,
+                language=target_lang,
+                reason="Search index encountered an internal error.",
+                guardrails=guardrails,
+                timings=timings,
+                start_t=start_pipeline_t,
+            )
+        
+        if not merged_candidates:
+            guardrails.decline_reason_code = DeclineReason.NO_RESULTS_FOUND
+            timings.append(StageTiming(
+                stage="vector_retrieval_and_merge",
+                ms=round((time.perf_counter() - retrieval_start_t) * 1000, 2),
+                success=False,
+                fallback_used=False,
                 details="No matching passages found in FAISS indexes",
             ))
             return self._build_declined_response(
@@ -433,7 +495,15 @@ class RAGPipelineOrchestrator:
                 )
             return bm25_res
 
-        reranked_chunks = await asyncio.to_thread(_rerank_candidates, raw_query_text, candidate_dicts)
+        rerank_fallback_used = False
+        rerank_error = None
+        try:
+            reranked_chunks = await asyncio.to_thread(_rerank_candidates, raw_query_text, candidate_dicts)
+        except Exception as rerank_err:
+            logger.warning(f"Reranking encountered error ({rerank_err}); falling back to dense ranking")
+            reranked_chunks = candidate_dicts[:config.RERANK_TOP_K]
+            rerank_fallback_used = True
+            rerank_error = str(rerank_err)
             
         # Post-retrieval confidence & cross-encoder relevance check
         top_chunk = reranked_chunks[0] if reranked_chunks else None
@@ -461,14 +531,15 @@ class RAGPipelineOrchestrator:
             )
         
         if is_disqualified:
-            guardrails.off_topic_detected = True
             guardrails.off_topic_reason = disqualify_reason
-            guardrails.decline_reason_code = "LOW_RETRIEVAL_CONFIDENCE"
+            guardrails.decline_reason_code = DeclineReason.LOW_RETRIEVAL_CONFIDENCE
             timings.append(StageTiming(
                 stage="bm25_cross_encoder_reranking",
                 ms=round((time.perf_counter() - rerank_start_t) * 1000, 2),
                 success=False,
-                details=guardrails.off_topic_reason,
+                fallback_used=rerank_fallback_used,
+                error=rerank_error,
+                details=disqualify_reason,
             ))
             return self._build_declined_response(
                 query=raw_query_text,
@@ -490,6 +561,8 @@ class RAGPipelineOrchestrator:
             stage="bm25_cross_encoder_reranking",
             ms=round((time.perf_counter() - rerank_start_t) * 1000, 2),
             success=True,
+            fallback_used=rerank_fallback_used,
+            error=rerank_error,
             details=ranking_details,
         ))
 
@@ -510,7 +583,7 @@ class RAGPipelineOrchestrator:
             if not clean_chunks:
                 guardrails.unsafe_detected = True
                 guardrails.unsafe_reason = "Retrieved candidate passages contained indirect prompt injection payloads."
-                guardrails.decline_reason_code = "UNSAFE_CONTENT"
+                guardrails.decline_reason_code = DeclineReason.INDIRECT_PROMPT_INJECTION
                 timings.append(StageTiming(
                     stage="context_chunk_safety_guardrail",
                     ms=ctx_guard_ms,
@@ -548,76 +621,102 @@ class RAGPipelineOrchestrator:
         top_languages = [c.get("source_lang", "").lower() for c in reranked_chunks[:3]]
         has_cross_lingual_evidence = any(l != target_lang.lower() for l in top_languages if l)
         
+        candidate_answer = None
+        answer_source = "extractive"
+        gen_details = ""
+        gen_fallback_used = False
+        gen_error = None
+        
         if config.ENABLE_LOCAL_SLM:
-            # High-speed local offline SLM generation on CPU (< 60 ms)
-            from generation.local_slm import get_local_slm_adapter
-            context_blocks = []
-            for i, c in enumerate(reranked_chunks[:3]):
-                lang_code = c.get("source_lang", "UNK").upper()
-                context_blocks.append(f"[{lang_code} Passage]: {c.get('text', '')}")
-            compiled_context = "\n\n".join(context_blocks)
-            
-            slm_adapter = get_local_slm_adapter()
-            candidate_answer = await asyncio.to_thread(
-                slm_adapter.generate,
-                prompt=raw_query_text,
-                context=compiled_context,
-                target_lang=target_lang,
-            )
-            
-            if "don't have enough grounded information" in candidate_answer.lower():
-                answer_source = "declined"
-                gen_details = "Declined: local SLM detected insufficient facts in retrieved context"
-            else:
-                answer_source = "local_slm_generated"
-                gen_details = f"Local Offline SLM Synthesis ({config.LOCAL_SLM_MODEL_PATH})"
-        elif config.ALLOW_NETWORK_CALLS_IN_PIPELINE and config.LLM_API_KEY and config.LLM_API_KEY.strip():
-            # Multi-source compilation & grounded synthesis with Groq/Cerebras LLM
-            context_blocks = []
-            for i, c in enumerate(reranked_chunks[:5]):
-                lang_code = c.get("source_lang", "UNK").upper()
-                strat = c.get("chunk_strategy", "")
-                context_blocks.append(f"[{lang_code} Source #{i+1} ({strat})]:\n{c.get('text', '')}")
-            compiled_context = "\n\n".join(context_blocks)
-            
-            candidate_answer = await asyncio.to_thread(
-                self.llm_adapter.generate,
-                prompt=raw_query_text,
-                context=compiled_context,
-                target_lang=target_lang,
-            )
-            
-            if "don't have enough grounded information" in candidate_answer.lower():
-                answer_source = "declined"
-                gen_details = "Declined: retrieved passages lack sufficient facts to answer question"
-            elif has_cross_lingual_evidence:
-                answer_source = "cross_lingual_synthesis"
-                gen_details = f"Cross-lingual multi-source synthesis into '{target_lang}' via Groq ({config.LLM_MODEL})"
-            else:
-                answer_source = "generated"
-                gen_details = f"Grounded LLM synthesis via Groq ({config.LLM_MODEL})"
-        else:
+            try:
+                from generation.local_slm import get_local_slm_adapter
+                context_blocks = []
+                for i, c in enumerate(reranked_chunks[:3]):
+                    lang_code = c.get("source_lang", "UNK").upper()
+                    context_blocks.append(f"[{lang_code} Passage]: {c.get('text', '')}")
+                compiled_context = "\n\n".join(context_blocks)
+                
+                slm_adapter = get_local_slm_adapter()
+                candidate_answer = await asyncio.to_thread(
+                    slm_adapter.generate,
+                    prompt=raw_query_text,
+                    context=compiled_context,
+                    target_lang=target_lang,
+                )
+                if candidate_answer and "don't have enough grounded information" in candidate_answer.lower():
+                    answer_source = "declined"
+                    gen_details = "Declined: local SLM detected insufficient facts in retrieved context"
+                elif candidate_answer:
+                    answer_source = "local_slm_generated"
+                    gen_details = f"Local Offline SLM Synthesis ({config.LOCAL_SLM_MODEL_PATH})"
+            except Exception as slm_err:
+                logger.warning(f"Local SLM generation failed ({slm_err}); falling back to extractive synthesis")
+                candidate_answer = None
+                gen_fallback_used = True
+                gen_error = str(slm_err)
+
+        if not candidate_answer and config.ALLOW_NETWORK_CALLS_IN_PIPELINE and config.LLM_API_KEY and config.LLM_API_KEY.strip():
+            try:
+                context_blocks = []
+                for i, c in enumerate(reranked_chunks[:5]):
+                    lang_code = c.get("source_lang", "UNK").upper()
+                    strat = c.get("chunk_strategy", "")
+                    context_blocks.append(f"[{lang_code} Source #{i+1} ({strat})]:\n{c.get('text', '')}")
+                compiled_context = "\n\n".join(context_blocks)
+                
+                candidate_answer = await asyncio.to_thread(
+                    self.llm_adapter.generate,
+                    prompt=raw_query_text,
+                    context=compiled_context,
+                    target_lang=target_lang,
+                )
+                if candidate_answer and "don't have enough grounded information" in candidate_answer.lower():
+                    answer_source = "declined"
+                    gen_details = "Declined: retrieved passages lack sufficient facts to answer question"
+                elif candidate_answer and has_cross_lingual_evidence:
+                    answer_source = "cross_lingual_synthesis"
+                    gen_details = f"Cross-lingual multi-source synthesis into '{target_lang}' via Groq ({config.LLM_MODEL})"
+                elif candidate_answer:
+                    answer_source = "generated"
+                    gen_details = f"Grounded LLM synthesis via Groq ({config.LLM_MODEL})"
+            except Exception as llm_err:
+                logger.warning(f"LLM generation failed ({llm_err}); falling back to extractive synthesis")
+                candidate_answer = None
+                gen_fallback_used = True
+                gen_error = str(llm_err)
+
+        if not candidate_answer:
             # Deterministic local extractive selection & Semantic Answer Cache fast path
-            extractive_res = await asyncio.to_thread(
-                generate_extractive,
-                raw_query_text,
-                reranked_chunks,
-                query_vector=query_vector,
-                target_lang=target_lang,
-                embedder=self.embedder,
-            )
-            candidate_answer = extractive_res["answer"]
-            answer_source = extractive_res["answer_source"]
-            gen_details = (
-                "Gold dataset answer returned via SemanticAnswerCache lookup (<0.5ms)"
-                if answer_source == "gold_answer_cache"
-                else "Non-LLM Context Synthesis via Continuous TextRank & SVD Matrix Decomposition"
-            )
+            try:
+                extractive_res = await asyncio.to_thread(
+                    generate_extractive,
+                    raw_query_text,
+                    reranked_chunks,
+                    query_vector=query_vector,
+                    target_lang=target_lang,
+                    embedder=self.embedder,
+                    bypass_cache=bypass_cache,
+                )
+                candidate_answer = extractive_res.get("answer", "")
+                answer_source = extractive_res.get("answer_source", "extractive")
+                gen_details = (
+                    "Gold dataset answer returned via SemanticAnswerCache lookup (<0.5ms)"
+                    if answer_source == "gold_answer_cache"
+                    else "Non-LLM Context Synthesis via Continuous TextRank & SVD Matrix Decomposition"
+                )
+            except Exception as ext_err:
+                logger.error(f"Extractive generation failed ({ext_err})")
+                candidate_answer = DECLINED_RESPONSE_TEMPLATE
+                answer_source = "declined"
+                gen_details = f"Generation error: {ext_err}"
+                gen_error = str(ext_err)
         
         timings.append(StageTiming(
             stage="generation",
             ms=round((time.perf_counter() - gen_start_t) * 1000, 2),
-            success=True,
+            success=bool(candidate_answer and answer_source != "declined"),
+            fallback_used=gen_fallback_used,
+            error=gen_error,
             details=gen_details,
         ))
         

@@ -1,0 +1,167 @@
+{
+  "meta": {
+    "target_root": "C:\\Users\\ANSH\\.gemini\\antigravity\\scratch\\HHGOAragmodel",
+    "generation_backend": "openai",
+    "generation_model_hint": "openai/gpt-oss-120b",
+    "language": "mar",
+    "split": "train",
+    "num_answerable": 5,
+    "num_unanswerable": 5,
+    "num_examples": 10,
+    "num_chunks": 220,
+    "top_k": 5,
+    "seed": 42,
+    "num_errored": 0
+  },
+  "retrieval": {
+    "check": "retrieval (reference-based)",
+    "num_evaluated": 5,
+    "top_k": 5,
+    "cross_lingual": {
+      "recall_at_k": {
+        "1": 0.8,
+        "3": 1.0,
+        "5": 1.0
+      },
+      "mrr": 0.8667
+    },
+    "same_language": {
+      "recall_at_k": {
+        "1": 0.8,
+        "3": 1.0,
+        "5": 1.0
+      },
+      "mrr": 0.8667
+    }
+  },
+  "faithfulness": {
+    "check": "faithfulness / hallucination (reference-free, LLM-as-judge)",
+    "num_evaluated": 10,
+    "faithful_rate": 0.5,
+    "hallucination_rate": 0.5,
+    "num_confident_answers": 10,
+    "self_report_precision": 0.5,
+    "self_report_disagreements": [
+      {
+        "query": "how long to you boil potatoes",
+        "answer": "Boiling time depends on the size of the potatoes:\n\n- **Small potatoes (whole)** – boil gently for **about 6 minutes**. Check with a fork; they should be tender but not mushy. If some are larger, cut t",
+        "judge_reason": "The answer claims that in all cases potatoes should be drained and cooled, but the context only mentions draining and cooling for the larger potatoes, not for the small potatoes"
+      },
+      {
+        "query": "how to start a private equity firm",
+        "answer": "Starting a private‑equity firm involves a few core steps that are reflected in the way established firms operate:\n\n1. **Form the investment‑management company** – Set up a legal entity that will act a",
+        "judge_reason": "The answer claims a step of forming a legal entity, which is not mentioned or implied in the provided context."
+      },
+      {
+        "query": "us forest service everett wa phone number",
+        "answer": "I don't have enough grounded information to answer that.",
+        "judge_reason": "The claim of insufficient information is not directly supported by the provided context"
+      },
+      {
+        "query": "positive effects of wellbutrin",
+        "answer": "I don't have enough grounded information to answer that.",
+        "judge_reason": "The answer claims insufficient information despite the context providing side effect details, which is unsupported"
+      },
+      {
+        "query": "what is basis to adjust home sales cost",
+        "answer": "**Basis (adjusted basis) for a home** is the amount you have invested in the property that the IRS uses to calculate your gain or loss when you sell it.  \n\n- **Starting point:** the purchase price (or",
+        "judge_reason": "The answer adds examples and adjustments not mentioned in the context, such as specific improvement examples and settlement/legal fees"
+      }
+    ],
+    "hallucinated_examples": [
+      {
+        "query": "how long to you boil potatoes",
+        "answer": "Boiling time depends on the size of the potatoes:\n\n- **Small potatoes (whole)** – boil gently for **about 6 minutes**. Check with a fork; they should be tender but not mushy. If some are larger, cut t",
+        "judge_reason": "The answer claims that in all cases potatoes should be drained and cooled, but the context only mentions draining and cooling for the larger potatoes, not for the small potatoes"
+      },
+      {
+        "query": "how to start a private equity firm",
+        "answer": "Starting a private‑equity firm involves a few core steps that are reflected in the way established firms operate:\n\n1. **Form the investment‑management company** – Set up a legal entity that will act a",
+        "judge_reason": "The answer claims a step of forming a legal entity, which is not mentioned or implied in the provided context."
+      },
+      {
+        "query": "us forest service everett wa phone number",
+        "answer": "I don't have enough grounded information to answer that.",
+        "judge_reason": "The claim of insufficient information is not directly supported by the provided context"
+      },
+      {
+        "query": "positive effects of wellbutrin",
+        "answer": "I don't have enough grounded information to answer that.",
+        "judge_reason": "The answer claims insufficient information despite the context providing side effect details, which is unsupported"
+      },
+      {
+        "query": "what is basis to adjust home sales cost",
+        "answer": "**Basis (adjusted basis) for a home** is the amount you have invested in the property that the IRS uses to calculate your gain or loss when you sell it.  \n\n- **Starting point:** the purchase price (or",
+        "judge_reason": "The answer adds examples and adjustments not mentioned in the context, such as specific improvement examples and settlement/legal fees"
+      }
+    ]
+  },
+  "correctness": {
+    "check": "correctness (reference-based, LLM-as-judge)",
+    "num_evaluated": 5,
+    "correct_rate": 1.0,
+    "incorrect_examples": []
+  },
+  "reliability": {
+    "check": "reliability / \"lying factor\" (answerable-vs-answered 2x2)",
+    "num_answerable_evaluated": 5,
+    "num_unanswerable_evaluated": 5,
+    "false_refusal_rate": 0.0,
+    "false_refusal_examples": [],
+    "false_confidence_rate": 1.0,
+    "false_confidence_examples": [
+      {
+        "query": "how to start a private equity firm",
+        "fabricated_answer": "Starting a private‑equity firm involves a few core steps that are reflected in the way established firms operate:\n\n1. **Form the investment‑management company** – Set up a legal entity that will act a"
+      },
+      {
+        "query": "what is an aliquot bond",
+        "fabricated_answer": "I don't have enough grounded information to answer that."
+      },
+      {
+        "query": "us forest service everett wa phone number",
+        "fabricated_answer": "I don't have enough grounded information to answer that."
+      },
+      {
+        "query": "positive effects of wellbutrin",
+        "fabricated_answer": "I don't have enough grounded information to answer that."
+      },
+      {
+        "query": "what is basis to adjust home sales cost",
+        "fabricated_answer": "**Basis (adjusted basis) for a home** is the amount you have invested in the property that the IRS uses to calculate your gain or loss when you sell it.  \n\n- **Starting point:** the purchase price (or"
+      }
+    ]
+  },
+  "latency": {
+    "check": "latency",
+    "num_evaluated": 10,
+    "embed": {
+      "avg_ms": 7.37,
+      "p50_ms": 7.33,
+      "p95_ms": 9.77,
+      "p99_ms": 9.81
+    },
+    "search": {
+      "avg_ms": 0.18,
+      "p50_ms": 0.1,
+      "p95_ms": 0.23,
+      "p99_ms": 1.26
+    },
+    "retrieval_total": {
+      "avg_ms": 7.65,
+      "p50_ms": 8.03,
+      "p95_ms": 9.54,
+      "p99_ms": 9.82
+    },
+    "generation": {
+      "avg_ms": 1178.28,
+      "p50_ms": 1071.95,
+      "p95_ms": 2031.34,
+      "p99_ms": 2516.0
+    },
+    "retrieval_latency_budget_ms": 50.0,
+    "retrieval_within_budget": true,
+    "generation_latency_target_ms": 1500.0,
+    "generation_within_target": false
+  }
+}

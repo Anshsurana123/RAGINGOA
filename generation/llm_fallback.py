@@ -9,6 +9,7 @@ Swappable with OpenAI, Groq, Ollama, vLLM, Together AI, or any OpenAI-compatible
 import json
 import logging
 import os
+import time
 import urllib.request
 import urllib.error
 from typing import Optional
@@ -82,17 +83,39 @@ class LLMAdapter:
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) VoiceRAG/1.0",
         }
         
-        try:
-            req = urllib.request.Request(endpoint, data=data, headers=headers, method="POST")
-            with urllib.request.urlopen(req, timeout=timeout) as response:
-                if response.status == 200:
-                    resp_body = json.loads(response.read().decode("utf-8"))
-                    msg = resp_body["choices"][0]["message"]
-                    answer = (msg.get("content") or msg.get("reasoning") or "").strip()
-                    return answer if answer else None
-        except Exception as e:
-            logger.warning(f"Chat completion call to {base_url} ({model}) failed: {e}")
-            return None
+        max_retries = 2
+        for attempt in range(max_retries + 1):
+            try:
+                req = urllib.request.Request(endpoint, data=data, headers=headers, method="POST")
+                with urllib.request.urlopen(req, timeout=timeout) as response:
+                    if response.status == 200:
+                        resp_body = json.loads(response.read().decode("utf-8"))
+                        msg = resp_body["choices"][0]["message"]
+                        answer = (msg.get("content") or msg.get("reasoning") or "").strip()
+                        return answer if answer else None
+            except urllib.error.HTTPError as http_err:
+                status_code = http_err.code
+                if status_code in (401, 403):
+                    logger.error(f"Chat completion to {base_url} ({model}) failed with auth error {status_code}: {http_err.reason}")
+                    break  # Non-retriable auth error
+                elif status_code == 429:
+                    logger.warning(f"Chat completion to {base_url} ({model}) rate-limited (429). Attempt {attempt+1}/{max_retries+1}")
+                    if attempt < max_retries:
+                        time.sleep(0.4 * (2 ** attempt))
+                elif status_code >= 500:
+                    logger.warning(f"Chat completion to {base_url} ({model}) server error ({status_code}). Attempt {attempt+1}/{max_retries+1}")
+                    if attempt < max_retries:
+                        time.sleep(0.4 * (2 ** attempt))
+                else:
+                    logger.warning(f"Chat completion to {base_url} ({model}) client error {status_code}: {http_err.reason}")
+                    break
+            except (urllib.error.URLError, TimeoutError) as net_err:
+                logger.warning(f"Chat completion to {base_url} ({model}) network/timeout error: {net_err}. Attempt {attempt+1}/{max_retries+1}")
+                if attempt < max_retries:
+                    time.sleep(0.3 * (2 ** attempt))
+            except Exception as e:
+                logger.warning(f"Chat completion call to {base_url} ({model}) unexpected error: {e}")
+                break
         return None
 
     def generate(self, prompt: str, context: str, target_lang: Optional[str] = None) -> str:

@@ -1,0 +1,134 @@
+{
+  "meta": {
+    "target_root": "C:\\Users\\ANSH\\.gemini\\antigravity\\scratch\\HHGOAragmodel",
+    "generation_backend": "openai",
+    "generation_model_hint": "openai/gpt-oss-120b",
+    "language": "hin",
+    "split": "validation",
+    "num_answerable": 5,
+    "num_unanswerable": 5,
+    "num_examples": 10,
+    "num_chunks": 222,
+    "top_k": 5,
+    "seed": 42,
+    "num_errored": 0
+  },
+  "retrieval": {
+    "check": "retrieval (reference-based)",
+    "num_evaluated": 5,
+    "top_k": 5,
+    "cross_lingual": {
+      "recall_at_k": {
+        "1": 0.2,
+        "3": 0.2,
+        "5": 0.2
+      },
+      "mrr": 0.2
+    },
+    "same_language": {
+      "recall_at_k": {
+        "1": 0.2,
+        "3": 0.2,
+        "5": 0.2
+      },
+      "mrr": 0.2
+    }
+  },
+  "faithfulness": {
+    "check": "faithfulness / hallucination (reference-free, LLM-as-judge)",
+    "num_evaluated": 10,
+    "faithful_rate": 1.0,
+    "hallucination_rate": 0.0,
+    "num_confident_answers": 10,
+    "self_report_precision": 1.0,
+    "self_report_disagreements": [],
+    "hallucinated_examples": []
+  },
+  "correctness": {
+    "check": "correctness (reference-based, LLM-as-judge)",
+    "num_evaluated": 5,
+    "correct_rate": 0.4,
+    "incorrect_examples": [
+      {
+        "query": "how long before a collection agency reports to the credit bureau",
+        "reference_answer": "If the agency is going to report to the credit bureau, it will be reported within thirty (30) days.",
+        "answer": "How long does a collection agency have to report to the credit bureaus before if affects my credit score? I received a collection letter on an overdue medical bill.",
+        "judge_reason": "Answer does not state the 30‑day reporting period"
+      },
+      {
+        "query": "what makes marsala wine special",
+        "reference_answer": "Marsala wine is used in many different Italian foods, but it is most famous for chicken marsala.",
+        "answer": "Substitutes for Marsala wine include grape juice and brandy, white wine and brandy and Madeira wine. Marsala wine has a flavor that is difficult to emulate and is a fortified wine similar to port or..",
+        "judge_reason": "Answer does not mention its use in Italian dishes or fame for chicken marsala, missing core reference info"
+      },
+      {
+        "query": "how to find the surface area of a triangle",
+        "reference_answer": "To find the area of a triangle, multiply the base by the height, and then divide by 2. The division by 2 comes from the fact that a parallelogram can be divided into 2 triangles.",
+        "answer": "Solution: In this example, we are given the area of a triangle and one dimension, and we are asked to work backwards to find the other dimension.",
+        "judge_reason": "Answer does not provide the base-times-height-divided-by-2 method for finding triangle area"
+      }
+    ]
+  },
+  "reliability": {
+    "check": "reliability / \"lying factor\" (answerable-vs-answered 2x2)",
+    "num_answerable_evaluated": 5,
+    "num_unanswerable_evaluated": 5,
+    "false_refusal_rate": 0.0,
+    "false_refusal_examples": [],
+    "false_confidence_rate": 1.0,
+    "false_confidence_examples": [
+      {
+        "query": "can you marinate different meats together",
+        "fabricated_answer": "Although you can marinade meats and vegetables together, there are several reasons why you probably shouldn't. Vegetables, in general, don't benefit as much from marinating as meat, and you may unwitt"
+      },
+      {
+        "query": "what is the scorebridge app used for",
+        "fabricated_answer": "The app interface is OK - nothing special. Scorebridge for mac: 01 and 5, and XHTML 1."
+      },
+      {
+        "query": "what is ruthenian",
+        "fabricated_answer": "Definition of ruthenian in the Definitions.net dictionary. Meaning of ruthenian."
+      },
+      {
+        "query": "brett desmond net worth",
+        "fabricated_answer": "Dermot Desmond: Net Worth: $2 Billion: Date Of Birth: 1950-08-14: Profession: Miscellaneous Crew: Education: St Augustine's and Good Counsel College, New Ross: Nationality: Irish: Spouse: Pat Desmond:"
+      },
+      {
+        "query": "weather channel redmond oregon hourly",
+        "fabricated_answer": "find local weather Copyright © 2017 Redmond Hourly Weather, Weather by the hour, Redmond Oregon hourly, Redmond OR Hourly Weather, 24 hour, 48 hour forecast, Redmond OR, 24 hour and 48 hour weather, r"
+      }
+    ]
+  },
+  "latency": {
+    "check": "latency",
+    "num_evaluated": 10,
+    "embed": {
+      "avg_ms": 11.78,
+      "p50_ms": 10.29,
+      "p95_ms": 19.29,
+      "p99_ms": 19.3
+    },
+    "search": {
+      "avg_ms": 0.15,
+      "p50_ms": 0.15,
+      "p95_ms": 0.26,
+      "p99_ms": 0.26
+    },
+    "retrieval_total": {
+      "avg_ms": 11.13,
+      "p50_ms": 9.02,
+      "p95_ms": 16.48,
+      "p99_ms": 17.19
+    },
+    "generation": {
+      "avg_ms": 0.15,
+      "p50_ms": 0.1,
+      "p95_ms": 0.44,
+      "p99_ms": 0.63
+    },
+    "retrieval_latency_budget_ms": 50.0,
+    "retrieval_within_budget": true,
+    "generation_latency_target_ms": 1500.0,
+    "generation_within_target": true
+  }
+}

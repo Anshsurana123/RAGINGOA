@@ -234,11 +234,14 @@ class PyTorchMultilingualE5Embedder:
 
 def get_embedder():
     """
-    Get or initialize the global singleton embedder instance with ONNX-first policy.
+    Get or initialize the global singleton embedder instance with ONNX/PyTorch policy.
     """
     global _EMBEDDER_INSTANCE
     if _EMBEDDER_INSTANCE is None:
-        if getattr(config, "ENABLE_ONNX_EMBEDDING", True):
+        onnx_dir = Path(getattr(config, "ONNX_MODELS_DIR", config.DATA_DIR / "onnx_models"))
+        int8_path = onnx_dir / "e5_small_int8.onnx"
+        fp32_path = onnx_dir / "e5_small.onnx"
+        if getattr(config, "ENABLE_ONNX_EMBEDDING", True) and (int8_path.exists() or fp32_path.exists()):
             try:
                 _EMBEDDER_INSTANCE = ONNXMultilingualE5Embedder()
             except Exception as e:

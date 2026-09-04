@@ -25,6 +25,14 @@ logger = logging.getLogger(__name__)
 
 
 @dataclass
+class SearchResult:
+    """Retrieved candidate search result item."""
+    text: str
+    source: str = ""
+    score: float = 0.0
+
+
+@dataclass
 class SearchResponse:
     """Standard search response object containing stage latencies and retrieved candidates."""
     total_ms: float

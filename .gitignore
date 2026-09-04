@@ -35,6 +35,9 @@ data/onnx_models/
 !data/processed/*.jsonl
 data/indexes/*.log
 *.zip
+rag_sft_dataset.jsonl
+*.jsonl.gz
+eval_output_*.txt
 
 # Environment & secrets
 .env

@@ -90,6 +90,7 @@ class SarvamSTTClient:
                 "sarvam_code": sarvam_lang,
                 "confidence": 0.95,
                 "is_fallback": True,
+                "fallback_reason": "No SARVAM_API_KEY configured",
                 "raw": None,
             }
             
